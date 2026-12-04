@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>SaigonBite OFDH - Hệ thống Quản lý & Đặt món</title>
+    <style>
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: #f0f2f5; margin: 0; padding: 20px; color: #1c1e21; }
+        .header { background: #154360; color: #fff; padding: 16px 24px; border-radius: 10px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; }
+        .header h1 { margin: 0; font-size: 20px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+        .card { background: #fff; padding: 18px; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+        .card h2 { margin-top: 0; font-size: 16px; color: #2980b9; border-bottom: 1px solid #eee; padding-bottom: 8px; }
+        label { display: block; font-size: 13px; font-weight: 600; margin-top: 8px; }
+        input, select { width: 100%; padding: 8px; margin-top: 4px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; }
+        button { width: 100%; padding: 10px; margin-top: 12px; border: none; border-radius: 6px; background: #2980b9; color: #fff; font-weight: bold; cursor: pointer; }
+        button:hover { background: #1f6391; }
+        button.warn { background: #d35400; }
+        button.success { background: #27ae60; }
+        .console { margin-top: 20px; background: #1e272e; color: #0be881; padding: 16px; border-radius: 10px; font-family: Consolas, monospace; font-size: 13px; white-space: pre-wrap; }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h1>SAIGONBITE OFDH — CLOUD-KITCHEN PLATFORM (TEAM F5)</h1>
+    <a href="/docs" target="_blank" style="color: #f1c40f; text-decoration: none; font-weight: bold;">Mở Swagger API ↗</a>
+</div>
+
+<div class="grid">
+    <!-- CỘT 1: KHÁCH HÀNG (UC3, UC4) -->
+    <div class="card">
+        <h2>1. Khách hàng & Đặt món (UC3, UC4)</h2>
+        <label>Chọn Hub Bếp:</label>
+        <select id="hubId">
+            <option value="1">Hub Quận 1 (Ngưỡng quá tải: 2 đơn)</option>
+            <option value="2">Hub Quận 3 (Ngưỡng quá tải: 5 đơn)</option>
+        </select>
+        <label>Chọn Món ăn:</label>
+        <select id="itemId">
+            <option value="1">Phở Bò Đặc Biệt - 65,000đ</option>
+            <option value="2">Bánh Mì Thịt Nướng - 35,000đ</option>
+        </select>
+        <label>Số lượng:</label>
+        <input type="number" id="qty" value="2" min="1">
+        <label>Mã giảm giá (Thử: SAIGON10):</label>
+        <input type="text" id="voucher" value="SAIGON10">
+        <label>Thanh toán:</label>
+        <select id="payMethod">
+            <option value="COD">Tiền mặt (COD)</option>
+            <option value="Online">Thanh toán Online</option>
+        </select>
+        <button onclick="placeOrder()">Đặt Hàng Ngay</button>
+    </div>
+
+    <!-- CỘT 2: BẾP & SHIPPER (UC5, UC6) -->
+    <div class="card">
+        <h2>2. Vận hành Bếp & Shipper (UC5, UC6)</h2>
+        <label>Nhập Mã Đơn Hàng (OrderID):</label>
+        <input type="number" id="orderId" value="1" min="1">
+        <button class="warn" onclick="kitchenReady()">Bếp: Xác nhận Nấu Xong (Ready)</button>
+        <button class="success" onclick="shipperDeliver()">Shipper: Xác nhận Giao Xong & Thu COD</button>
+    </div>
+
+    <!-- CỘT 3: ADMIN & BÁO CÁO (UC1, UC2) -->
+    <div class="card">
+        <h2>3. Quản trị & Báo cáo (UC1, UC2)</h2>
+        <button onclick="getReports()">Xem Báo Cáo Doanh Thu & Tải Bếp</button>
+        <label>Cập nhật nhanh kho món (Item 1):</label>
+        <button class="warn" onclick="toggleMenu(1, false)">Báo Hết Món (Out of Stock)</button>
+        <button class="success" onclick="toggleMenu(1, true)">Mở Bán Lại (Available)</button>
+    </div>
+</div>
+
+<div class="console" id="output">// Kết quả xử lý từ Backend sẽ hiển thị tại đây...</div>
+
+<script>
+    const show = (res, data) => {
+        const statusText = res.ok ? "THÀNH CÔNG (200 OK)" : `CẢNH BÁO / LỖI (${res.status})`;
+        document.getElementById('output').textContent = `[${statusText}]\n` + JSON.stringify(data, null, 2);
+    };
+
+    async function placeOrder() {
+        const res = await fetch('/api/customer/order', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                customer_id: 1,
+                hub_id: parseInt(document.getElementById('hubId').value),
+                item_id: parseInt(document.getElementById('itemId').value),
+                quantity: parseInt(document.getElementById('qty').value),
+                delivery_address: "123 Le Loi, Quan 1",
+                voucher_code: document.getElementById('voucher').value,
+                payment_method: document.getElementById('payMethod').value
+            })
+        });
+        const data = await res.json();
+        if (data.OrderID) document.getElementById('orderId').value = data.OrderID;
+        show(res, data);
+    }
+
+    async function kitchenReady() {
+        const id = document.getElementById('orderId').value;
+        const res = await fetch(`/api/kitchen/ready/${id}`, { method: 'PUT' });
+        show(res, await res.json());
+    }
+
+    async function shipperDeliver() {
+        const id = document.getElementById('orderId').value;
+        const res = await fetch(`/api/shipper/deliver/${id}`, { method: 'PUT' });
+        show(res, await res.json());
+    }
+
+    async function getReports() {
+        const res = await fetch('/api/admin/reports');
+        show(res, await res.json());
+    }
+
+    async function toggleMenu(itemId, isAvailable) {
+        const res = await fetch(`/api/admin/menu/${itemId}/availability?is_available=${isAvailable}`, { method: 'PUT' });
+        show(res, await res.json());
+    }
+</script>
+
+</body>
+</html>
