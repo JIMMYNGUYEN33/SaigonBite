@@ -2,124 +2,2071 @@
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
-    <title>SaigonBite OFDH - Hệ thống Quản lý & Đặt món</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#fffaf6">
+    <title>SaigonBite OFDH — Cloud-Kitchen Delivery Hub</title>
     <style>
-        body { font-family: 'Segoe UI', Arial, sans-serif; background: #f0f2f5; margin: 0; padding: 20px; color: #1c1e21; }
-        .header { background: #154360; color: #fff; padding: 16px 24px; border-radius: 10px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; }
-        .header h1 { margin: 0; font-size: 20px; }
-        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
-        .card { background: #fff; padding: 18px; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
-        .card h2 { margin-top: 0; font-size: 16px; color: #2980b9; border-bottom: 1px solid #eee; padding-bottom: 8px; }
-        label { display: block; font-size: 13px; font-weight: 600; margin-top: 8px; }
-        input, select { width: 100%; padding: 8px; margin-top: 4px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; }
-        button { width: 100%; padding: 10px; margin-top: 12px; border: none; border-radius: 6px; background: #2980b9; color: #fff; font-weight: bold; cursor: pointer; }
-        button:hover { background: #1f6391; }
-        button.warn { background: #d35400; }
-        button.success { background: #27ae60; }
-        .console { margin-top: 20px; background: #1e272e; color: #0be881; padding: 16px; border-radius: 10px; font-family: Consolas, monospace; font-size: 13px; white-space: pre-wrap; }
+        :root {
+            color-scheme: light;
+            --ink: #292522;
+            --muted: #89817b;
+            --line: #f0e5dc;
+            --paper: #fff;
+            --canvas: #fffaf6;
+            --coral: #f47e63;
+            --coral-dark: #e9684d;
+            --coral-soft: #fff0eb;
+            --green: #2f8968;
+            --green-soft: #e6f5ee;
+            --blue: #4283c4;
+            --blue-soft: #edf5fd;
+            --yellow: #a57720;
+            --yellow-soft: #fff7e2;
+            --purple: #7658b7;
+            --purple-soft: #f2edff;
+            --red: #c64464;
+            --red-soft: #fff0f3;
+            --shadow: 0 8px 26px rgba(80, 52, 33, .055);
+            font-family: Inter, "Segoe UI", Arial, sans-serif;
+        }
+        * { box-sizing: border-box; }
+        [hidden] { display: none !important; }
+        body {
+            margin: 0;
+            color: var(--ink);
+            background:
+                radial-gradient(ellipse at 2% 23%, rgba(255, 225, 214, .27), transparent 34%),
+                radial-gradient(ellipse at 95% 47%, rgba(230, 221, 255, .22), transparent 32%),
+                var(--canvas);
+            font-size: 14px;
+        }
+        .auth-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            display: grid;
+            place-items: center;
+            padding: 18px;
+            background: rgba(37, 31, 27, .58);
+            backdrop-filter: blur(7px);
+        }
+        body.authenticated .auth-overlay { display: none; }
+        .auth-card {
+            width: min(440px, 100%);
+            padding: 24px;
+            background: white;
+            border: 1px solid var(--line);
+            border-radius: 24px;
+            box-shadow: 0 24px 70px #17100c4d;
+        }
+        .auth-card h1 { margin: 0 0 6px; font-size: 22px; }
+        .auth-card > p { margin: 0 0 18px; color: var(--muted); line-height: 1.5; }
+        .role-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+        .role-choice { min-height: 56px; padding: 10px; color: var(--ink); background: #fffcf8; border: 1px solid var(--line); border-radius: 14px; font-weight: 800; }
+        .role-choice:hover { color: var(--coral-dark); background: var(--coral-soft); border-color: #ffb8a5; }
+        .role-choice:disabled { opacity: .6; }
+        .auth-note { margin-top: 14px; padding: 10px 12px; color: var(--blue); background: var(--blue-soft); border-radius: 12px; font-size: 12px; line-height: 1.45; }
+        button, input, select { font: inherit; }
+        button { cursor: pointer; }
+        .site-header {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            padding: 12px max(22px, calc((100% - 1380px) / 2));
+            background: rgba(255, 253, 250, .96);
+            border-bottom: 1px solid var(--line);
+            backdrop-filter: blur(12px);
+        }
+        .brand-row { display: flex; align-items: center; gap: 12px; }
+        .brand-mark {
+            display: grid;
+            width: 44px;
+            height: 44px;
+            place-items: center;
+            color: white;
+            background: linear-gradient(145deg, #ff9a7e, var(--coral));
+            border-radius: 15px;
+            font-size: 23px;
+            box-shadow: 0 5px 12px #f47e6330;
+        }
+        .brand-copy { line-height: 1.25; }
+        .brand-name { font-size: 19px; font-weight: 850; letter-spacing: -.5px; }
+        .brand-name span { color: var(--coral-dark); }
+        .brand-tag {
+            margin-left: 7px;
+            padding: 3px 8px;
+            color: var(--coral-dark);
+            background: var(--coral-soft);
+            border: 1px solid #ffded4;
+            border-radius: 999px;
+            font-size: 10px;
+            font-weight: 800;
+            vertical-align: 3px;
+        }
+        .brand-subtitle { margin-top: 3px; color: var(--muted); font-size: 12px; }
+        .topbar { display: flex; gap: 12px; align-items: center; margin-top: 12px; }
+        .main-nav {
+            display: flex;
+            flex: 1;
+            min-width: 0;
+            gap: 4px;
+            padding: 5px;
+            overflow-x: auto;
+            background: #fff;
+            border: 1px solid var(--line);
+            border-radius: 17px;
+            box-shadow: 0 2px 6px #56341408;
+            scrollbar-width: none;
+        }
+        .main-nav::-webkit-scrollbar { display: none; }
+        .nav-button, .lang-button {
+            display: inline-flex;
+            flex: 0 0 auto;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-height: 36px;
+            padding: 0 15px;
+            color: #615b57;
+            background: transparent;
+            border: 0;
+            border-radius: 12px;
+            font-weight: 750;
+            white-space: nowrap;
+            transition: .18s ease;
+        }
+        .nav-button:hover { background: #fff5f1; }
+        .nav-button.active {
+            color: white;
+            background: var(--coral);
+            box-shadow: 0 4px 10px #f47e6330;
+        }
+        .nav-count {
+            display: inline-grid;
+            min-width: 18px;
+            height: 18px;
+            padding: 0 4px;
+            place-items: center;
+            color: var(--coral-dark);
+            background: #ffe3d9;
+            border-radius: 999px;
+            font-size: 10px;
+        }
+        .active .nav-count { color: var(--coral-dark); background: white; }
+        .language {
+            display: flex;
+            flex: 0 0 auto;
+            gap: 2px;
+            padding: 4px;
+            background: white;
+            border: 1px solid var(--line);
+            border-radius: 13px;
+        }
+        #logout-button { min-height: 34px; }
+        .lang-button { min-height: 28px; padding: 0 10px; }
+        .lang-button.active { color: white; background: var(--coral); }
+        main { width: min(1380px, 100%); margin: 0 auto; padding: 22px; }
+        .view { display: none; }
+        .view.active { display: block; animation: appear .2s ease-out; }
+        @keyframes appear { from { opacity: .7; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+        .panel, .subnav, .hero-panel {
+            background: var(--paper);
+            border: 1px solid var(--line);
+            border-radius: 24px;
+            box-shadow: var(--shadow);
+        }
+        .panel { padding: 20px; }
+        .subnav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 14px;
+            padding: 13px 15px;
+            margin-bottom: 22px;
+        }
+        .subnav-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+        .tab-button, .chip {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            min-height: 36px;
+            padding: 0 14px;
+            color: #55504c;
+            background: transparent;
+            border: 1px solid transparent;
+            border-radius: 999px;
+            font-weight: 750;
+        }
+        .tab-button:hover { background: #fff7f3; }
+        .tab-button.active { color: var(--coral-dark); background: var(--coral-soft); border-color: #ffe1d7; }
+        .user-pill {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 230px;
+            padding: 8px 12px;
+            background: #fffcf8;
+            border: 1px solid var(--line);
+            border-radius: 16px;
+        }
+        .avatar {
+            display: grid;
+            flex: 0 0 auto;
+            width: 36px;
+            height: 36px;
+            place-items: center;
+            color: var(--blue);
+            background: #e8f3ff;
+            border-radius: 50%;
+            font-weight: 850;
+        }
+        .user-name { font-weight: 800; }
+        .local-tag, .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 5px 10px;
+            color: var(--blue);
+            background: var(--blue-soft);
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+        .section-heading, .panel-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            margin-bottom: 14px;
+        }
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            margin: 0;
+            font-size: 17px;
+            font-weight: 850;
+        }
+        .section-icon {
+            display: inline-grid;
+            width: 30px;
+            height: 30px;
+            place-items: center;
+            color: var(--coral);
+            background: var(--coral-soft);
+            border-radius: 11px;
+        }
+        .helper { color: #a39a94; font-size: 12px; }
+        .hub-panel { margin-bottom: 22px; }
+        .hub-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+        .hub-card {
+            padding: 15px;
+            text-align: left;
+            color: inherit;
+            background: white;
+            border: 2px solid var(--line);
+            border-radius: 18px;
+            transition: .18s ease;
+        }
+        .hub-card:hover { border-color: #ffb8a5; transform: translateY(-2px); }
+        .hub-card.selected { background: #fffaf8; border-color: var(--coral); box-shadow: 0 4px 12px #f47e6310; }
+        .hub-card.busy { cursor: not-allowed; opacity: .68; }
+        .hub-card-top, .hub-card-bottom, .row-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+        .hub-code { color: #a59c95; font-size: 11px; font-weight: 750; letter-spacing: .3px; }
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 10px;
+            border-radius: 999px;
+            font-size: 10px;
+            font-weight: 850;
+            white-space: nowrap;
+        }
+        .status-pill.green { color: var(--green); background: var(--green-soft); }
+        .status-pill.red { color: var(--red); background: var(--red-soft); }
+        .status-pill.yellow { color: var(--yellow); background: var(--yellow-soft); }
+        .status-pill.blue { color: var(--blue); background: var(--blue-soft); }
+        .hub-card h3 { margin: 8px 0 4px; font-size: 15px; }
+        .hub-location { min-height: 17px; color: var(--muted); font-size: 11px; }
+        .hub-workload { margin: 12px 0 6px; color: var(--muted); font-size: 11px; }
+        .capacity-track { height: 8px; overflow: hidden; background: #f4f3f1; border-radius: 999px; }
+        .capacity-fill { height: 100%; background: var(--green); border-radius: inherit; }
+        .capacity-fill.busy { background: var(--red); }
+        .customer-columns { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(310px, .9fr); align-items: start; gap: 20px; }
+        .menu-panel, .checkout-panel { min-width: 0; }
+        .menu-controls { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 14px 0; }
+        .brand-filters { display: flex; flex-wrap: wrap; gap: 7px; }
+        .chip { min-height: 32px; padding: 0 13px; color: var(--purple); background: var(--purple-soft); font-size: 12px; }
+        .chip.active { color: white; background: var(--coral); }
+        .search-box { position: relative; flex: 0 1 270px; }
+        .search-box span { position: absolute; top: 50%; left: 12px; color: #aaa19a; transform: translateY(-50%); }
+        .search-box input, .field input, .field select, .field textarea, .inline-input {
+            width: 100%;
+            min-height: 40px;
+            padding: 9px 12px;
+            color: var(--ink);
+            background: #fffdfa;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            outline: none;
+        }
+        .search-box input { padding-left: 34px; }
+        input:focus, select:focus, textarea:focus { border-color: #f9a58f; box-shadow: 0 0 0 3px #f47e6317; }
+        .dish-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+        .dish-card { overflow: hidden; border: 1px solid var(--line); border-radius: 19px; background: #fff; }
+        .dish-art {
+            display: grid;
+            height: 116px;
+            place-items: center;
+            background:
+                radial-gradient(circle at 30% 65%, #fff8df 0 23%, transparent 24%),
+                radial-gradient(circle at 75% 30%, #ffe1c1 0 22%, transparent 23%),
+                linear-gradient(135deg, #fff4e8, #f8d3b3);
+            font-size: 54px;
+        }
+        .dish-info { padding: 12px; }
+        .dish-brand { color: var(--purple); font-size: 11px; font-weight: 800; }
+        .dish-info h3 { margin: 5px 0; font-size: 14px; }
+        .dish-description { min-height: 17px; color: var(--muted); font-size: 11px; }
+        .dish-bottom { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 11px; }
+        .price { color: var(--coral-dark); font-size: 14px; font-weight: 850; }
+        .button {
+            display: inline-flex;
+            min-height: 38px;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 0 14px;
+            color: white;
+            background: var(--coral);
+            border: 1px solid transparent;
+            border-radius: 12px;
+            font-weight: 800;
+            transition: .16s ease;
+        }
+        .button:hover { background: var(--coral-dark); transform: translateY(-1px); }
+        .button:disabled { cursor: not-allowed; opacity: .55; transform: none; }
+        .button.dark { background: var(--ink); }
+        .button.dark:hover { background: #453e39; }
+        .button.green { background: var(--green); }
+        .button.outline { color: var(--ink); background: #fff; border-color: var(--line); }
+        .button.soft-red { color: var(--red); background: var(--red-soft); border-color: #ffd9e2; }
+        .button.small { min-height: 31px; padding: 0 10px; border-radius: 10px; font-size: 12px; }
+        .checkout-panel { position: sticky; top: 125px; }
+        .checkout-title { display: flex; align-items: center; gap: 9px; margin: 0 0 14px; padding-bottom: 13px; border-bottom: 1px solid var(--line); font-size: 16px; }
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 12px;
+            background: #fffcf8;
+            border: 1px solid var(--line);
+            border-radius: 15px;
+        }
+        .cart-item-title { margin-bottom: 3px; font-weight: 800; }
+        .quantity-control { display: flex; align-items: center; gap: 8px; }
+        .quantity-control button { width: 26px; height: 26px; background: white; border: 1px solid var(--line); border-radius: 8px; font-weight: 850; }
+        .field { margin-top: 13px; }
+        .field label { display: block; margin-bottom: 6px; font-size: 12px; font-weight: 800; }
+        .voucher-row { display: flex; gap: 8px; }
+        .voucher-row input { flex: 1; min-width: 0; }
+        .voucher-suggestions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
+        .voucher-chip { padding: 5px 9px; color: var(--yellow); background: var(--yellow-soft); border: 1px solid #f6dda0; border-radius: 999px; font-size: 10px; font-weight: 800; cursor: pointer; }
+        .payment-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+        .payment-option {
+            min-height: 37px;
+            padding: 0 12px;
+            text-align: left;
+            color: #625c57;
+            background: #fffdfa;
+            border: 1px solid var(--line);
+            border-radius: 11px;
+            font-weight: 750;
+        }
+        .payment-option.active { color: var(--coral-dark); background: var(--coral-soft); border-color: var(--coral); }
+        .totals { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+        .total-row { display: flex; justify-content: space-between; gap: 12px; margin: 7px 0; color: #746d68; }
+        .total-row strong { color: var(--ink); }
+        .total-row.grand { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); color: var(--ink); font-size: 16px; font-weight: 850; }
+        .total-row.grand strong { color: var(--coral-dark); font-size: 19px; }
+        .full-width { width: 100%; margin-top: 12px; }
+        .notice { margin-top: 10px; padding: 10px 12px; border-radius: 12px; font-size: 12px; }
+        .notice.success { color: var(--green); background: var(--green-soft); }
+        .notice.error { color: var(--red); background: var(--red-soft); }
+        .empty-state { padding: 25px 14px; text-align: center; color: var(--muted); background: #fffcf8; border: 1px dashed #e8ddd3; border-radius: 15px; }
+        .empty-state strong { display: block; margin-bottom: 5px; color: var(--ink); }
+        .subview { display: none; }
+        .subview.active { display: block; }
+        .orders-list { display: grid; gap: 11px; }
+        .order-row { display: grid; grid-template-columns: 1.1fr 1.5fr .8fr .8fr auto; align-items: center; gap: 12px; padding: 14px; background: white; border: 1px solid var(--line); border-radius: 15px; }
+        .order-code { font-weight: 850; }
+        .order-desc, .small-muted { margin-top: 4px; color: var(--muted); font-size: 12px; }
+        .account-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+        .info-card { padding: 17px; background: #fffdfa; border: 1px solid var(--line); border-radius: 16px; }
+        .info-card h3 { margin: 0 0 8px; }
+        .info-card p { margin: 5px 0; color: var(--muted); line-height: 1.55; }
+        .address-form, .auth-register { display: grid; gap: 8px; margin: 12px 0; }
+        .address-form { grid-template-columns: minmax(0, 1.5fr) minmax(150px, 1fr) auto auto; }
+        .address-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 0; border-top: 1px solid var(--line); }
+        .auth-register { grid-template-columns: 1fr 1fr; margin-top: 12px; }
+        .auth-register button { grid-column: 1 / -1; }
+
+        .board-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
+        .summary-tile { padding: 14px 16px; background: white; border: 1px solid var(--line); border-radius: 16px; }
+        .summary-tile strong { display: block; margin-top: 5px; font-size: 22px; }
+        .board-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+        .board-column { min-height: 365px; padding: 14px; border: 1px solid; border-radius: 23px; }
+        .board-column.pending { background: #fff9e9; border-color: #f6dfa1; }
+        .board-column.cooking { background: #f0f7fd; border-color: #c8e0fa; }
+        .board-column.ready { background: #eff9f3; border-color: #c3ebd4; }
+        .board-title { display: flex; align-items: center; justify-content: space-between; margin: 1px 3px 12px; font-size: 15px; font-weight: 850; }
+        .board-title span:first-child { display: flex; align-items: center; gap: 8px; }
+        .board-dot { width: 10px; height: 10px; background: var(--yellow); border-radius: 50%; }
+        .cooking .board-dot { background: var(--blue); }
+        .ready .board-dot { background: var(--green); }
+        .count-bubble { padding: 3px 9px; background: white; border-radius: 999px; }
+        .ticket { margin-bottom: 11px; padding: 14px; background: white; border: 1px solid #f0e5dc; border-radius: 17px; box-shadow: 0 4px 12px #51331c0c; }
+        .ticket-top { display: flex; justify-content: space-between; gap: 8px; }
+        .ticket-id { font-weight: 850; }
+        .ticket-time { color: var(--muted); font-size: 11px; }
+        .ticket-customer { margin: 9px 0 3px; font-weight: 800; }
+        .ticket-items { color: #6f6863; line-height: 1.55; font-size: 12px; }
+        .ticket-note { margin: 9px 0; padding: 8px 10px; color: var(--yellow); background: var(--yellow-soft); border-radius: 11px; font-size: 11px; }
+        .ticket-actions { display: flex; gap: 7px; margin-top: 10px; padding-top: 9px; border-top: 1px solid #f2e9e2; }
+        .ticket-actions .button { flex: 1; }
+        .ticket-done { margin-top: 10px; padding: 10px; color: var(--green); background: var(--green-soft); border-radius: 11px; text-align: center; font-size: 11px; font-weight: 800; }
+
+        .shipper-layout { display: grid; grid-template-columns: minmax(290px, .9fr) minmax(0, 1.1fr); align-items: start; gap: 20px; }
+        .shipper-card { max-width: 570px; margin: 0 auto; padding: 20px; border: 4px solid #f1efed; border-radius: 34px; box-shadow: 0 18px 42px #3727191c; }
+        .shipper-profile { display: flex; align-items: center; gap: 11px; margin-bottom: 15px; }
+        .shipper-profile .avatar { width: 43px; height: 43px; color: var(--coral-dark); background: var(--coral-soft); }
+        .route-map {
+            position: relative;
+            height: 190px;
+            margin-bottom: 17px;
+            overflow: hidden;
+            background: linear-gradient(135deg, #eff9f3, #fffaf6 54%, #eff7ff);
+            border: 1px solid var(--line);
+            border-radius: 25px;
+        }
+        .route-map svg { width: 100%; height: 100%; }
+        .task-card { margin-top: 10px; padding: 14px; border: 1px solid var(--line); border-radius: 18px; }
+        .task-card h3 { margin: 0 0 8px; font-size: 14px; }
+        .task-line { margin: 6px 0; color: var(--muted); line-height: 1.45; }
+        .task-line strong { color: var(--ink); }
+        .ledger {
+            padding: 22px;
+            color: white;
+            background: linear-gradient(120deg, #f48768, #e76d50);
+            border-radius: 23px;
+            box-shadow: 0 10px 22px #ef76532b;
+        }
+        .ledger strong { display: block; margin: 7px 0 5px; font-size: 29px; }
+        .history-list { display: grid; gap: 8px; }
+        .history-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px; background: #fffcf8; border: 1px solid var(--line); border-radius: 14px; }
+
+        .admin-heading {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            align-items: center;
+            gap: 18px;
+            margin-bottom: 20px;
+            padding: 17px 20px;
+        }
+        .admin-heading .section-title { font-size: 19px; }
+        .admin-tabs { display: flex; gap: 8px; }
+        .admin-tab { min-width: 125px; min-height: 47px; padding: 4px 14px; color: #625c57; background: #fffcf8; border: 1px solid var(--line); border-radius: 14px; font-weight: 800; }
+        .admin-tab.active { color: white; background: var(--ink); }
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; min-width: 620px; text-align: left; }
+        th, td { padding: 12px 10px; border-bottom: 1px solid var(--line); }
+        th { color: #817a74; background: #fffcf8; font-size: 11px; text-transform: uppercase; letter-spacing: .25px; }
+        td { font-size: 12px; }
+        td strong { font-size: 12px; }
+        .action-row { display: flex; flex-wrap: wrap; gap: 6px; }
+        .admin-subview { display: none; }
+        .admin-subview.active { display: block; }
+        .admin-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+        .add-hub-form { display: none; grid-template-columns: 1.1fr 1.2fr .7fr auto; gap: 8px; margin-bottom: 15px; }
+        .add-hub-form.active { display: grid; }
+        .add-hub-form { grid-template-columns: 1.1fr 1.2fr .7fr .8fr auto auto; }
+        .brand-form { display: none; grid-template-columns: 1fr 1.4fr auto auto; gap: 8px; margin-bottom: 15px; }
+        .brand-form.active { display: grid; }
+        .menu-form { display: none; grid-template-columns: 1fr 1fr 1.4fr .8fr auto auto; gap: 8px; margin-bottom: 15px; }
+        .menu-form.active { display: grid; }
+        [hidden] { display: none !important; }
+        .brand-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+        .brand-card { padding: 16px; background: #fffcf8; border: 1px solid var(--line); border-radius: 17px; }
+        .brand-card h3 { margin: 0 0 5px; }
+        .brand-card p { margin: 0; color: var(--muted); font-size: 12px; }
+
+        .report-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+        .report-filter { min-height: 42px; padding: 9px 12px; background: #fffcf8; border: 1px solid var(--line); border-radius: 13px; }
+        .report-filter select, .report-filter input { width: 100%; color: var(--ink); background: transparent; border: 0; outline: 0; }
+        .report-buttons { display: flex; justify-content: flex-end; gap: 8px; margin-bottom: 12px; }
+        .preset-row { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; margin: 12px 0; color: #9c938d; font-size: 11px; }
+        .preset { padding: 6px 11px; color: var(--green); background: var(--green-soft); border: 0; border-radius: 999px; font-size: 11px; font-weight: 800; }
+        .preset.pink { color: var(--red); background: var(--red-soft); }
+        .report-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 20px 0; }
+        .metric-card { min-height: 96px; padding: 18px; border: 1px solid; border-radius: 22px; }
+        .metric-card.coral { color: var(--coral-dark); background: #fff4ef; border-color: #ffded2; }
+        .metric-card.green { color: var(--green); background: #edf8f1; border-color: #c7ecd5; }
+        .metric-card.purple { color: var(--purple); background: #f4f0ff; border-color: #e4d9ff; }
+        .metric-card.blue { color: var(--blue); background: #eef7ff; border-color: #cde7ff; }
+        .metric-card strong { display: block; margin-top: 5px; font-size: 27px; }
+        .chart-panel { margin-bottom: 18px; }
+        .bar-chart { display: flex; height: 230px; align-items: stretch; gap: 14px; padding: 15px 12px 0; border-bottom: 1px solid var(--line); }
+        .bar-column { display: flex; flex: 1; flex-direction: column; justify-content: flex-end; align-items: center; gap: 8px; min-width: 50px; }
+        .bar-value { color: var(--muted); font-size: 10px; }
+        .bar { width: min(65%, 110px); min-height: 3px; background: var(--coral); border-radius: 12px 12px 0 0; }
+        .bar:nth-child(odd) { background: #62d6ab; }
+        .bar-label { max-width: 120px; min-height: 30px; text-align: center; color: #746d68; font-size: 11px; }
+        .status-legend { display: flex; flex-wrap: wrap; gap: 11px; margin: 12px 0 16px; color: #756e69; font-size: 11px; }
+        .legend-item { display: inline-flex; align-items: center; gap: 5px; }
+        .legend-dot { width: 12px; height: 9px; background: var(--yellow); }
+        .donut-area { display: flex; align-items: center; justify-content: center; min-height: 230px; }
+        .donut {
+            display: grid;
+            width: 190px;
+            height: 190px;
+            place-items: center;
+            background: conic-gradient(var(--yellow) 0 18%, #78aef1 18% 40%, #6addb4 40% 67%, #31c998 67% 84%, #f17e8e 84% 100%);
+            border-radius: 50%;
+        }
+        .donut::after { content: "ORDERS"; display: grid; width: 105px; height: 105px; place-items: center; color: var(--muted); background: white; border-radius: 50%; font-size: 12px; font-weight: 850; }
+        .footer {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 13px max(22px, calc((100% - 1380px) / 2));
+            color: #6d6660;
+            background: rgba(255, 253, 250, .8);
+            border-top: 1px solid var(--line);
+            font-size: 12px;
+        }
+        .sync-pill { padding: 6px 12px; color: var(--green); background: var(--green-soft); border-radius: 999px; font-weight: 750; }
+        .toast-region { position: fixed; right: 20px; bottom: 20px; z-index: 50; width: min(360px, calc(100% - 40px)); }
+        .toast { margin-top: 8px; padding: 13px 15px; color: white; background: var(--ink); border-radius: 13px; box-shadow: 0 8px 22px #0002; }
+        .toast.error { background: #a83651; }
+        @media (max-width: 900px) {
+            main { padding: 16px; }
+            .customer-columns { grid-template-columns: 1fr; }
+            .checkout-panel { position: static; }
+            .shipper-layout { grid-template-columns: 1fr; }
+            .admin-heading { grid-template-columns: 1fr; }
+            .admin-tabs { overflow-x: auto; }
+            .admin-tab { flex: 1; }
+            .footer { flex-direction: column; }
+        }
+        @media (max-width: 650px) {
+            .site-header { padding: 10px 12px; }
+            .brand-mark { width: 39px; height: 39px; }
+            .brand-name { font-size: 17px; }
+            .brand-subtitle { font-size: 10px; }
+            .topbar { gap: 6px; }
+            .nav-button { min-height: 34px; padding: 0 11px; font-size: 12px; }
+            .language { gap: 0; }
+            .lang-button { padding: 0 8px; }
+            main { padding: 13px 11px; }
+            .panel { padding: 15px; border-radius: 19px; }
+            .subnav { align-items: stretch; flex-direction: column; padding: 11px; border-radius: 18px; }
+            .subnav-tabs { overflow-x: auto; flex-wrap: nowrap; }
+            .tab-button { flex: 0 0 auto; padding: 0 11px; font-size: 12px; }
+            .user-pill { min-width: 0; }
+            .hub-grid { grid-template-columns: 1fr; }
+            .hub-card { padding: 13px; }
+            .menu-controls { align-items: stretch; flex-direction: column; }
+            .search-box { flex-basis: auto; }
+            .dish-grid { grid-template-columns: 1fr 1fr; gap: 9px; }
+            .dish-art { height: 85px; font-size: 41px; }
+            .dish-info { padding: 9px; }
+            .dish-info h3 { font-size: 12px; }
+            .dish-bottom { align-items: flex-start; flex-direction: column; }
+            .dish-bottom .button { width: 100%; }
+            .board-grid { grid-template-columns: 1fr; }
+            .board-column { min-height: 150px; }
+            .board-summary { gap: 8px; }
+            .summary-tile { padding: 11px; font-size: 11px; }
+            .summary-tile strong { font-size: 18px; }
+            .order-row { grid-template-columns: 1fr 1fr; }
+            .order-row > :last-child { grid-column: 1 / -1; }
+            .account-grid, .report-metrics { grid-template-columns: 1fr; }
+            .report-filters { grid-template-columns: 1fr; }
+            .brand-list { grid-template-columns: 1fr; }
+            .add-hub-form { grid-template-columns: 1fr 1fr; }
+            .brand-form { grid-template-columns: 1fr 1fr; }
+            .menu-form { grid-template-columns: 1fr 1fr; }
+            .address-form { grid-template-columns: 1fr 1fr; }
+            .auth-register { grid-template-columns: 1fr; }
+            .admin-tabs { padding-bottom: 3px; }
+            .admin-toolbar { align-items: flex-start; flex-direction: column; }
+            .report-buttons { justify-content: flex-start; }
+            .bar-chart { gap: 5px; padding-inline: 0; }
+            .bar-label { font-size: 9px; }
+            .footer { padding: 12px; font-size: 11px; }
+        }
+        @media print {
+            .site-header, .footer, .auth-overlay, .button, .admin-tabs { display: none !important; }
+            body { background: white; }
+            .panel { box-shadow: none; }
+        }
     </style>
 </head>
 <body>
-
-<div class="header">
-    <h1>SAIGONBITE OFDH — CLOUD-KITCHEN PLATFORM (TEAM F5)</h1>
-    <a href="/docs" target="_blank" style="color: #f1c40f; text-decoration: none; font-weight: bold;">Mở Swagger API ↗</a>
-</div>
-
-<div class="grid">
-    <!-- CỘT 1: KHÁCH HÀNG (UC3, UC4) -->
-    <div class="card">
-        <h2>1. Khách hàng & Đặt món (UC3, UC4)</h2>
-        <label>Chọn Hub Bếp:</label>
-        <select id="hubId">
-            <option value="1">Hub Quận 1 (Ngưỡng quá tải: 2 đơn)</option>
-            <option value="2">Hub Quận 3 (Ngưỡng quá tải: 5 đơn)</option>
-        </select>
-        <label>Chọn Món ăn:</label>
-        <select id="itemId">
-            <option value="1">Phở Bò Đặc Biệt - 65,000đ</option>
-            <option value="2">Bánh Mì Thịt Nướng - 35,000đ</option>
-        </select>
-        <label>Số lượng:</label>
-        <input type="number" id="qty" value="2" min="1">
-        <label>Mã giảm giá (Thử: SAIGON10):</label>
-        <input type="text" id="voucher" value="SAIGON10">
-        <label>Thanh toán:</label>
-        <select id="payMethod">
-            <option value="COD">Tiền mặt (COD)</option>
-            <option value="Online">Thanh toán Online</option>
-        </select>
-        <button onclick="placeOrder()">Đặt Hàng Ngay</button>
+    <div class="auth-overlay" id="auth-overlay">
+        <section class="auth-card" aria-labelledby="auth-title">
+            <div class="brand-row" style="margin-bottom:17px">
+                <div class="brand-mark" aria-hidden="true">⚒</div>
+                <div class="brand-copy">
+                    <div class="brand-name">Saigon<span>Bite</span></div>
+                    <div class="brand-subtitle">Role-based workspace</div>
+                </div>
+            </div>
+            <h1 id="auth-title">Choose a workspace</h1>
+            <p>Pick a role to jump straight into its demo screen.</p>
+            <div class="role-grid">
+                <button class="role-choice" type="button" data-quick-role="Customer">▣ Customer</button>
+                <button class="role-choice" type="button" data-quick-role="Kitchen">♙ Kitchen</button>
+                <button class="role-choice" type="button" data-quick-role="Shipper">♧ Shipper</button>
+                <button class="role-choice" type="button" data-quick-role="Admin">☷ Admin</button>
+                <button class="role-choice" type="button" data-quick-role="Manager">◷ Manager</button>
+            </div>
+            <button class="button outline full-width" id="toggle-register" type="button">Create a customer account</button>
+            <form id="customer-register-form" class="auth-register" hidden>
+                <input name="username" minlength="3" maxlength="50" placeholder="Username" autocomplete="username" required>
+                <input name="password" type="password" minlength="10" maxlength="128" placeholder="Password (10+ characters)" autocomplete="new-password" required>
+                <input name="full_name" maxlength="100" placeholder="Full name" required>
+                <select name="customer_type" aria-label="Customer type">
+                    <option value="Local">Local customer</option>
+                    <option value="Tourist">Foreign tourist</option>
+                </select>
+                <input name="phone_or_passport" maxlength="50" placeholder="Phone number or passport" required>
+                <input name="email" type="email" maxlength="100" placeholder="Email">
+                <button class="button full-width" type="submit">Register and continue</button>
+            </form>
+            <div class="auth-note" id="auth-message" aria-live="polite"></div>
+            <div class="auth-note">Quick demo role selection only — this is not production authentication.</div>
+        </section>
     </div>
+    <header class="site-header">
+        <div class="brand-row">
+            <div class="brand-mark" aria-hidden="true">⚒</div>
+            <div class="brand-copy">
+                <div class="brand-name">Saigon<span>Bite</span><span class="brand-tag">OFDH</span></div>
+                <div class="brand-subtitle">Cloud-Kitchen Food Delivery Hub • Ho Chi Minh City</div>
+            </div>
+        </div>
+        <div class="topbar">
+            <nav class="main-nav" aria-label="Điều hướng chính">
+                <button class="nav-button active" data-view="customer">▣ Customer <span class="nav-count" id="customer-count">0</span></button>
+                <button class="nav-button" data-view="kitchen">♙ Kitchen KDS <span class="nav-count" id="kitchen-count">0</span></button>
+                <button class="nav-button" data-view="shipper">♧ Shipper App <span class="nav-count" id="shipper-count">0</span></button>
+                <button class="nav-button" data-view="admin">☷ Admin Portal</button>
+                <button class="nav-button" data-view="reports">◷ Manager Reports</button>
+            </nav>
+            <div class="language" aria-label="Ngôn ngữ">
+                <button class="lang-button active" type="button">EN</button>
+                <button class="lang-button" type="button">VI</button>
+            </div>
+            <button class="button outline small" id="logout-button" type="button">Sign out</button>
+        </div>
+    </header>
 
-    <!-- CỘT 2: BẾP & SHIPPER (UC5, UC6) -->
-    <div class="card">
-        <h2>2. Vận hành Bếp & Shipper (UC5, UC6)</h2>
-        <label>Nhập Mã Đơn Hàng (OrderID):</label>
-        <input type="number" id="orderId" value="1" min="1">
-        <button class="warn" onclick="kitchenReady()">Bếp: Xác nhận Nấu Xong (Ready)</button>
-        <button class="success" onclick="shipperDeliver()">Shipper: Xác nhận Giao Xong & Thu COD</button>
-    </div>
+    <main>
+        <section class="view active" id="view-customer">
+            <div class="subnav">
+                <div class="subnav-tabs">
+                    <button class="tab-button active" data-customer-tab="order">♧ Order Food</button>
+                    <button class="tab-button" data-customer-tab="track">◉ Track Orders (<span id="track-count">0</span>)</button>
+                    <button class="tab-button" data-customer-tab="account">♙ Account & Addresses</button>
+                </div>
+                <div class="user-pill">
+                    <span class="avatar" id="customer-avatar">GP</span>
+                    <span class="user-name" id="customer-name">Nguyen Gia Phuc</span>
+                    <span class="local-tag">LOCAL</span>
+                </div>
+            </div>
 
-    <!-- CỘT 3: ADMIN & BÁO CÁO (UC1, UC2) -->
-    <div class="card">
-        <h2>3. Quản trị & Báo cáo (UC1, UC2)</h2>
-        <button onclick="getReports()">Xem Báo Cáo Doanh Thu & Tải Bếp</button>
-        <label>Cập nhật nhanh kho món (Item 1):</label>
-        <button class="warn" onclick="toggleMenu(1, false)">Báo Hết Món (Out of Stock)</button>
-        <button class="success" onclick="toggleMenu(1, true)">Mở Bán Lại (Available)</button>
-    </div>
-</div>
+            <div class="subview active" id="customer-order">
+                <section class="panel hub-panel">
+                    <div class="section-heading">
+                        <h2 class="section-title"><span class="section-icon">⌂</span> Choose Cloud-Kitchen Hub</h2>
+                        <span class="helper">Live Kitchen Capacity</span>
+                    </div>
+                    <div class="hub-grid" id="customer-hubs"></div>
+                </section>
+                <div class="customer-columns">
+                    <section class="panel menu-panel">
+                        <div class="section-heading">
+                            <h2 class="section-title"><span class="section-icon" style="color:var(--purple);background:var(--purple-soft)">✣</span> Curated Virtual Brands & Menu</h2>
+                        </div>
+                        <div class="menu-controls">
+                            <div class="brand-filters" id="brand-filters"></div>
+                            <label class="search-box"><span>⌕</span><input id="menu-search" type="search" placeholder="Search dishes..." aria-label="Tìm món ăn"></label>
+                        </div>
+                        <div class="dish-grid" id="dish-grid"></div>
+                    </section>
+                    <aside class="panel checkout-panel">
+                        <h2 class="checkout-title"><span style="color:var(--coral)">▣</span> Order Checkout <span class="badge" style="margin-left:auto" id="checkout-district">District 1</span></h2>
+                        <div id="cart-content"></div>
+                        <div class="field">
+                            <label for="delivery-address">Delivery Address</label>
+                            <input id="delivery-address" list="saved-addresses" value="123 Le Loi, Quan 1" placeholder="Enter delivery address" autocomplete="street-address">
+                            <datalist id="saved-addresses"></datalist>
+                            <div class="voucher-suggestions" id="saved-address-buttons"></div>
+                        </div>
+                        <div class="field">
+                            <label for="voucher-code">Voucher (Max 1 per order)</label>
+                            <div class="voucher-row">
+                                <input id="voucher-code" type="text" placeholder="ENTER CODE..." autocomplete="off">
+                                <button class="button dark" id="apply-voucher" type="button">Apply</button>
+                            </div>
+                            <div class="voucher-suggestions">
+                                <button class="voucher-chip" type="button" data-voucher="SAIGON10">▰ SAIGON10 (10,000₫ OFF)</button>
+                                <button class="voucher-chip" type="button" data-voucher="WELCOME20K">▰ WELCOME20K</button>
+                            </div>
+                            <div id="voucher-feedback"></div>
+                        </div>
+                        <div class="field">
+                            <label id="payment-label">Payment (LOCAL)</label>
+                            <div class="payment-grid" id="payment-grid">
+                                <button class="payment-option active" data-payment="MoMo" type="button">MoMo</button>
+                                <button class="payment-option" data-payment="VNPay" type="button">VNPay</button>
+                                <button class="payment-option" data-payment="ZaloPay" type="button">ZaloPay</button>
+                                <button class="payment-option" data-payment="COD" type="button">COD</button>
+                            </div>
+                        </div>
+                        <div class="totals" id="checkout-totals"></div>
+                        <button class="button full-width" id="place-order" type="button">Place Order</button>
+                        <div id="checkout-message" aria-live="polite"></div>
+                    </aside>
+                </div>
+            </div>
 
-<div class="console" id="output">// Kết quả xử lý từ Backend sẽ hiển thị tại đây...</div>
+            <section class="subview" id="customer-track">
+                <div class="panel">
+                    <div class="section-heading">
+                        <h2 class="section-title"><span class="section-icon">◉</span> Track your orders</h2>
+                        <button class="button outline small" type="button" data-refresh>↻ Refresh</button>
+                    </div>
+                    <div class="orders-list" id="customer-orders"></div>
+                </div>
+            </section>
 
-<script>
-    const show = (res, data) => {
-        const statusText = res.ok ? "THÀNH CÔNG (200 OK)" : `CẢNH BÁO / LỖI (${res.status})`;
-        document.getElementById('output').textContent = `[${statusText}]\n` + JSON.stringify(data, null, 2);
-    };
+            <section class="subview" id="customer-account">
+                <div class="panel">
+                    <div class="section-heading"><h2 class="section-title"><span class="section-icon">♙</span> Account & Addresses</h2></div>
+                    <div class="account-grid">
+                        <article class="info-card">
+                            <h3>Current customer</h3>
+                            <p><strong id="account-customer-name">Nguyen Gia Phuc</strong></p>
+                            <p id="account-customer-type">Customer type: Local</p>
+                            <p id="account-customer-id">Customer ID: 1</p>
+                        </article>
+                        <article class="info-card">
+                            <h3>Saved delivery addresses</h3>
+                            <form class="address-form" id="address-form">
+                                <input name="street_address" maxlength="255" placeholder="Street, district, hotel..." required>
+                                <input name="distance_km" type="number" min="0.1" max="200" step="0.1" placeholder="Distance from selected hub (km)" required>
+                                <button class="button small" type="submit">Save address</button>
+                                <button class="button outline small" id="cancel-address-edit" type="button" hidden>Cancel edit</button>
+                            </form>
+                            <div id="saved-address-list"></div>
+                        </article>
+                    </div>
+                </div>
+            </section>
+        </section>
 
-    async function placeOrder() {
-        const res = await fetch('/api/customer/order', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                customer_id: 1,
-                hub_id: parseInt(document.getElementById('hubId').value),
-                item_id: parseInt(document.getElementById('itemId').value),
-                quantity: parseInt(document.getElementById('qty').value),
-                delivery_address: "123 Le Loi, Quan 1",
-                voucher_code: document.getElementById('voucher').value,
-                payment_method: document.getElementById('payMethod').value
-            })
+        <section class="view" id="view-kitchen">
+            <div class="panel" style="margin-bottom:18px">
+                <div class="section-heading">
+                    <h1 class="section-title"><span class="section-icon">♙</span> Kitchen Display System</h1>
+                    <button class="button outline small" type="button" data-refresh>↻ Refresh orders</button>
+                </div>
+                <div class="board-summary">
+                    <div class="summary-tile">Pending <strong id="kpi-pending">0</strong></div>
+                    <div class="summary-tile">Cooking <strong id="kpi-cooking">0</strong></div>
+                    <div class="summary-tile">Ready for pickup <strong id="kpi-ready">0</strong></div>
+                </div>
+            </div>
+            <div class="board-grid">
+                <section class="board-column pending">
+                    <h2 class="board-title"><span><i class="board-dot"></i> Pending</span><span class="count-bubble" id="count-pending">0</span></h2>
+                    <div id="tickets-pending"></div>
+                </section>
+                <section class="board-column cooking">
+                    <h2 class="board-title"><span><i class="board-dot"></i> Cooking</span><span class="count-bubble" id="count-cooking">0</span></h2>
+                    <div id="tickets-cooking"></div>
+                </section>
+                <section class="board-column ready">
+                    <h2 class="board-title"><span><i class="board-dot"></i> Ready</span><span class="count-bubble" id="count-ready">0</span></h2>
+                    <div id="tickets-ready"></div>
+                </section>
+            </div>
+        </section>
+
+        <section class="view" id="view-shipper">
+            <div class="shipper-layout">
+                <section class="panel shipper-card">
+                    <div class="shipper-profile">
+                        <span class="avatar">MT</span>
+                        <div><strong id="shipper-name">Shipper Nguyen Van A</strong><div class="small-muted">● Online • District 1</div></div>
+                        <span class="status-pill green" style="margin-left:auto">Active</span>
+                    </div>
+                    <div class="route-map" aria-label="Minh họa tuyến giao hàng">
+                        <svg viewBox="0 0 480 220" role="img" aria-label="Tuyến đường từ hub đến địa chỉ giao">
+                            <path d="M25 168 C115 155 167 157 226 170 S355 190 459 138" fill="none" stroke="#bfdfff" stroke-width="18" stroke-linecap="round"/>
+                            <path d="M77 36 H424 M137 20 V200 M321 20 V200" fill="none" stroke="#efe6dc" stroke-width="5"/>
+                            <path d="M128 123 C198 75 281 69 360 112" fill="none" stroke="#fa8a6e" stroke-width="4" stroke-dasharray="8 8" stroke-linecap="round"/>
+                            <circle cx="128" cy="123" r="13" fill="#32896a"/><circle cx="128" cy="123" r="5" fill="#fff"/>
+                            <circle cx="360" cy="112" r="13" fill="#f47e63"/><circle cx="360" cy="112" r="5" fill="#fff"/>
+                            <text x="100" y="153" fill="#32896a" font-size="13" font-weight="700">District 1</text>
+                            <text x="370" y="139" fill="#db674c" font-size="13" font-weight="700">Delivery</text>
+                        </svg>
+                    </div>
+                    <div class="row-between small-muted"><span>📍 Active deliveries</span><button class="button outline small" type="button" data-refresh>↻</button></div>
+                    <div id="active-tasks"></div>
+                </section>
+                <div>
+                    <section class="ledger">
+                        <div>▣ Daily COD Cash Ledger</div>
+                        <strong id="cod-ledger">0₫</strong>
+                        <div style="font-size:12px;opacity:.9">Automatically reconciled with completed deliveries.</div>
+                    </section>
+                    <section class="panel" style="margin-top:18px">
+                        <div class="section-heading"><h2 class="section-title">Completed & Failed History (<span id="history-count">0</span>)</h2></div>
+                        <div class="history-list" id="task-history"></div>
+                    </section>
+                </div>
+            </div>
+        </section>
+
+        <section class="view" id="view-admin">
+            <div class="panel admin-heading">
+                <h1 class="section-title"><span class="section-icon" style="color:var(--purple);background:var(--purple-soft)">☷</span> Hub, Brand & Menu Administration <span class="helper">(UC5)</span></h1>
+                <div class="admin-tabs">
+                    <button class="admin-tab active" data-admin-tab="hubs">Hubs & Capacity (<span id="admin-hub-count">0</span>)</button>
+                    <button class="admin-tab" data-admin-tab="brands">Virtual Brands (<span id="admin-brand-count">0</span>)</button>
+                    <button class="admin-tab" data-admin-tab="menu">Menu Items (<span id="admin-menu-count">0</span>)</button>
+                </div>
+            </div>
+            <section class="panel admin-subview active" id="admin-hubs">
+                <div class="admin-toolbar">
+                    <h2 class="section-title">Cloud-Kitchen Hubs</h2>
+                    <button class="button" type="button" id="show-add-hub">＋ Add Hub</button>
+                </div>
+                <form class="add-hub-form" id="add-hub-form">
+                    <input class="inline-input" name="hub_name" placeholder="Hub name (e.g. Hub Quan 10)" required>
+                    <input class="inline-input" name="location" placeholder="Address" required>
+                    <input class="inline-input" name="capacity_threshold" type="number" min="1" value="5" aria-label="Capacity threshold" required>
+                    <input class="inline-input" name="max_delivery_distance_km" type="number" min="0.1" step="0.1" value="15" aria-label="Maximum delivery distance in km" required>
+                    <button class="button" type="submit">Save Hub</button>
+                    <button class="button outline" type="button" id="cancel-hub-edit">Cancel</button>
+                </form>
+                <div class="table-wrap">
+                    <table><thead><tr><th>Hub</th><th>Address</th><th>Workload</th><th>Status</th><th>Actions</th></tr></thead><tbody id="admin-hub-rows"></tbody></table>
+                </div>
+            </section>
+            <section class="panel admin-subview" id="admin-brands">
+                <div class="admin-toolbar">
+                    <h2 class="section-title">Virtual Brands</h2>
+                    <button class="button" type="button" id="show-add-brand">＋ Add Brand</button>
+                </div>
+                <form class="brand-form" id="brand-form">
+                    <input class="inline-input" name="brand_name" placeholder="Brand name" required>
+                    <input class="inline-input" name="description" placeholder="Description">
+                    <button class="button" type="submit">Save Brand</button>
+                    <button class="button outline" type="button" id="cancel-brand-edit">Cancel</button>
+                </form>
+                <div class="table-wrap">
+                    <table><thead><tr><th>Brand</th><th>Description</th><th>Menu items</th><th>Actions</th></tr></thead><tbody id="admin-brand-rows"></tbody></table>
+                </div>
+            </section>
+            <section class="panel admin-subview" id="admin-menu">
+                <div class="admin-toolbar">
+                    <h2 class="section-title">Menu Items & Availability</h2>
+                    <button class="button" id="show-add-menu" type="button">＋ Add Menu Item</button>
+                </div>
+                <form class="menu-form" id="menu-form">
+                    <select class="inline-input" name="hub_id" aria-label="Hub" required></select>
+                    <select class="inline-input" name="brand_name" aria-label="Virtual brand" required></select>
+                    <input class="inline-input" name="item_name" maxlength="120" placeholder="Menu item name" required>
+                    <input class="inline-input" name="price" type="number" min="0.01" step="0.01" placeholder="Price (VND)" required>
+                    <button class="button" type="submit">Save Menu Item</button>
+                    <button class="button outline" id="cancel-menu-edit" type="button">Cancel</button>
+                </form>
+                <div class="table-wrap">
+                    <table><thead><tr><th>Item</th><th>Hub</th><th>Virtual brand</th><th>Price</th><th>Status</th><th>Actions</th></tr></thead><tbody id="admin-menu-rows"></tbody></table>
+                </div>
+            </section>
+        </section>
+
+        <section class="view" id="view-reports">
+            <section class="panel">
+                <div class="section-heading">
+                    <h1 class="section-title"><span class="section-icon" style="color:var(--purple);background:var(--purple-soft)">◷</span> Executive Reports & Analytics (UC6)</h1>
+                    <div class="report-buttons">
+                        <button class="button green small" id="export-csv" type="button">Export CSV</button>
+                        <button class="button dark small" id="print-report" type="button">Print PDF</button>
+                    </div>
+                </div>
+                <div class="preset-row">Quick Presets:
+                    <button class="preset" id="today-preset" type="button">Today / Active Data</button>
+                    <button class="preset pink" id="empty-preset" type="button">Empty Test: 01/01/2028 – 05/01/2028</button>
+                </div>
+                <div class="report-filters">
+                    <label class="report-filter"><select id="report-metric" aria-label="Report metric"><option value="revenue">Sales Revenue</option><option value="orders">Order Volume</option></select></label>
+                    <label class="report-filter"><input id="report-from" type="date" aria-label="From date"></label>
+                    <label class="report-filter"><input id="report-to" type="date" aria-label="To date"></label>
+                    <label class="report-filter"><select id="report-hub" aria-label="Filter by hub"><option value="">All Hubs</option></select></label>
+                    <label class="report-filter"><select id="report-brand" aria-label="Filter by brand"><option value="">All Brands</option></select></label>
+                    <button class="button" type="button" id="generate-report">Generate Report</button>
+                </div>
+            </section>
+            <div class="report-metrics">
+                <article class="metric-card coral">Total Revenue<strong id="report-revenue">0₫</strong></article>
+                <article class="metric-card green">Completed Orders<strong id="report-orders">0 / 0</strong></article>
+                <article class="metric-card purple">Active Hub Utilization<strong id="report-utilization">0%</strong></article>
+                <article class="metric-card blue">Delivery Success & COD<strong id="report-success">0% <small id="report-cod">(0₫)</small></strong></article>
+            </div>
+            <section class="panel chart-panel">
+                <h2 class="section-title" id="revenue-chart-title">Revenue by Cloud Hub (VND)</h2>
+                <div class="bar-chart" id="revenue-chart"></div>
+            </section>
+            <section class="panel chart-panel">
+                <h2 class="section-title">Order Status Breakdown</h2>
+                <div class="status-legend">
+                    <span class="legend-item"><i class="legend-dot"></i> Pending</span>
+                    <span class="legend-item"><i class="legend-dot" style="background:#78aef1"></i> Cooking</span>
+                    <span class="legend-item"><i class="legend-dot" style="background:#6addb4"></i> Ready</span>
+                    <span class="legend-item"><i class="legend-dot" style="background:#9e87ed"></i> Delivering</span>
+                    <span class="legend-item"><i class="legend-dot" style="background:#31c998"></i> Completed</span>
+                    <span class="legend-item"><i class="legend-dot" style="background:#f17e8e"></i> Rejected</span>
+                </div>
+                <div class="donut-area"><div class="donut" id="status-donut"></div></div>
+            </section>
+            <section class="panel chart-panel">
+                <h2 class="section-title">Detailed Breakdown (<span id="detail-order-count">0</span> orders)</h2>
+                <div class="table-wrap">
+                    <table><thead><tr><th>Order</th><th>Date</th><th>Hub</th><th>Customer</th><th>Status</th><th>Total</th></tr></thead><tbody id="report-order-rows"></tbody></table>
+                </div>
+            </section>
+        </section>
+    </main>
+    <footer class="footer">
+        <span>© 2026 <strong>SaigonBite OFDH</strong> • Team F5 (523V0005, 524V0007, 524K0011)</span>
+        <span class="sync-pill">Live Sync: Customer → Kitchen → Shipper → Manager Reports</span>
+    </footer>
+    <div class="toast-region" id="toast-region" aria-live="polite"></div>
+
+    <script>
+        const state = {
+            authUser: null,
+            customerId: null,
+            customerName: "",
+            customerType: "",
+            hubs: [],
+            menu: [],
+            orders: [],
+            tasks: [],
+            addresses: [],
+            reportSummary: null,
+            brands: [],
+            selectedHubId: null,
+            selectedItemId: null,
+            quantity: 1,
+            payment: "MoMo",
+            brand: "All Brands",
+            reportOrders: [],
+            editingHubId: null,
+            editingBrandId: null,
+            editingMenuItemId: null,
+            editingAddressId: null,
+            dailyCod: 0
+        };
+        const deliveryFeePerKm = 6000;
+        const money = value => `${new Intl.NumberFormat("vi-VN").format(Number(value) || 0)}₫`;
+        const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, char => ({
+            "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        })[char]);
+        const orderCode = id => `ORD-${String(id).padStart(3, "0")}`;
+        const hubCode = id => `HUB-${String(id).padStart(3, "0")}`;
+        const hubDisplayName = hub => String(hub.HubName || "").replace(/^HUB-\d+\s*[•-]?\s*/i, "");
+        const $ = selector => document.querySelector(selector);
+        const $$ = selector => [...document.querySelectorAll(selector)];
+        const activeRole = () => state.authUser?.Role || "";
+
+        async function api(url, options = {}) {
+            const response = await fetch(url, options);
+            let data;
+            try {
+                data = await response.json();
+            } catch {
+                throw new Error(`Server returned an invalid response (${response.status}).`);
+            }
+            if (!response.ok) {
+                if (response.status === 401 && !url.startsWith("/api/auth/")) showAuthOverlay("Your session expired. Please sign in again.");
+                const detail = typeof data.detail === "string" ? data.detail : data.detail?.message;
+                throw new Error(detail || data.message || `Request failed (${response.status}).`);
+            }
+            return data;
+        }
+
+        function showAuthOverlay(message = "") {
+            state.authUser = null;
+            document.body.classList.remove("authenticated");
+            $("#auth-message").textContent = message || "Choose a demo role to continue.";
+            renderRoleNavigation();
+        }
+
+        function setAuthenticatedUser(user) {
+            state.authUser = user;
+            state.customerId = user.CustomerID || (user.Role === "Admin" ? 1 : null);
+            state.customerName = user.FullName || user.Username;
+            state.customerType = user.CustomerType || user.Role;
+            document.body.classList.add("authenticated");
+            $("#logout-button").textContent = `Sign out · ${user.Username}`;
+            renderRoleNavigation();
+        }
+
+        function renderRoleNavigation() {
+            const roleViews = {
+                Customer: ["customer"],
+                Kitchen: ["kitchen"],
+                Shipper: ["shipper"],
+                Manager: ["reports"],
+                Admin: ["admin"]
+            };
+            const allowed = roleViews[activeRole()] || [];
+            const firstView = allowed[0];
+            $$(".nav-button[data-view]").forEach(button => {
+                button.hidden = !allowed.includes(button.dataset.view);
+            });
+            $$(".view").forEach(view => {
+                view.classList.toggle("active", view.id === `view-${firstView}`);
+            });
+            if (firstView) {
+                $$(".nav-button[data-view]").forEach(button => button.classList.toggle("active", button.dataset.view === firstView));
+            }
+        }
+
+        async function bootstrapAuth() {
+            try {
+                const response = await fetch("/api/auth/me");
+                const result = await response.json();
+                if (!response.ok) throw new Error(result.detail || "Could not check the login session.");
+                if (!result.authenticated) {
+                    showAuthOverlay();
+                    return;
+                }
+                setAuthenticatedUser(result.user);
+                await refreshData();
+            } catch (error) {
+                showAuthOverlay(error.message);
+            }
+        }
+
+        async function selectQuickRole(role, button) {
+            button.disabled = true;
+            try {
+                await api("/api/auth/quick-login", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ role })
+                });
+                $("#auth-message").textContent = `Opening ${role} workspace...`;
+                await bootstrapAuth();
+            } catch (error) {
+                $("#auth-message").textContent = error.message;
+            } finally {
+                button.disabled = false;
+            }
+        }
+
+        async function registerCustomer(event) {
+            event.preventDefault();
+            const form = event.currentTarget;
+            const button = form.querySelector('button[type="submit"]');
+            const values = Object.fromEntries(new FormData(form).entries());
+            button.disabled = true;
+            try {
+                await api("/api/auth/register", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(values)
+                });
+                form.reset();
+                await bootstrapAuth();
+            } catch (error) {
+                $("#auth-message").textContent = error.message;
+            } finally {
+                button.disabled = false;
+            }
+        }
+
+        async function signOut() {
+            let logoutError = null;
+            try {
+                await api("/api/auth/logout", { method: "POST" });
+            } catch (error) {
+                logoutError = error;
+            }
+            state.hubs = [];
+            state.menu = [];
+            state.orders = [];
+            state.tasks = [];
+            state.addresses = [];
+            state.reportSummary = null;
+            state.brands = [];
+            showAuthOverlay(logoutError
+                ? `Signed out on this screen, but the server could not invalidate the session: ${logoutError.message}`
+                : "You have signed out.");
+        }
+
+        function toast(message, error = false) {
+            const node = document.createElement("div");
+            node.className = `toast${error ? " error" : ""}`;
+            node.textContent = message;
+            $("#toast-region").append(node);
+            window.setTimeout(() => node.remove(), 3600);
+        }
+
+        function safeLocation(hub) {
+            return hub.Location || "Ho Chi Minh City";
+        }
+
+        function selectedHub() {
+            return state.hubs.find(hub => hub.HubID === Number(state.selectedHubId));
+        }
+
+        function selectedItem() {
+            return state.menu.find(item => item.ItemID === Number(state.selectedItemId));
+        }
+
+        async function refreshData() {
+            if (!state.authUser) return;
+            try {
+                const role = activeRole();
+                const canSeeAddresses = role === "Customer" || role === "Admin";
+                const canSeeTasks = ["Shipper", "Admin", "Manager"].includes(role);
+                const canSeeReports = ["Admin", "Manager"].includes(role);
+                const canManage = role === "Admin";
+                const [hubs, menu, orders, tasksResponse, addresses, reportSummary, brands] = await Promise.all([
+                    api("/api/customer/hubs"),
+                    canManage ? api("/api/admin/menu") : api("/api/customer/menu"),
+                    api("/api/customer/orders"),
+                    canSeeTasks ? api("/api/shipper/tasks") : Promise.resolve([]),
+                    canSeeAddresses ? api(`/api/customer/addresses/${state.customerId}`) : Promise.resolve([]),
+                    canSeeReports ? api("/api/admin/reports") : Promise.resolve(null),
+                    canManage ? api("/api/admin/brands") : Promise.resolve([])
+                ]);
+                state.hubs = hubs;
+                state.menu = menu;
+                state.orders = orders;
+                state.tasks = Array.isArray(tasksResponse) ? tasksResponse : tasksResponse.Tasks;
+                state.dailyCod = Array.isArray(tasksResponse) ? 0 : tasksResponse.DailyCOD;
+                state.addresses = addresses;
+                state.reportSummary = reportSummary;
+                state.brands = brands;
+                if (!state.selectedHubId || !state.hubs.some(hub => hub.HubID === Number(state.selectedHubId))) {
+                    state.selectedHubId = state.hubs.find(hub => !hub.IsBusy)?.HubID || state.hubs[0]?.HubID || null;
+                }
+                if (!state.selectedItemId || !state.menu.some(item => item.ItemID === Number(state.selectedItemId))) {
+                    const hubMenu = state.menu.filter(item => Number(item.HubID) === Number(state.selectedHubId) && item.IsActive !== false);
+                    state.selectedItemId = hubMenu.find(item => item.IsAvailable)?.ItemID || hubMenu[0]?.ItemID || null;
+                }
+                renderAll();
+            } catch (error) {
+                if (state.authUser) toast(`Unable to load SaigonBite data: ${error.message}`, true);
+            }
+        }
+
+        function renderAll() {
+            renderHubs();
+            renderMenu();
+            renderCheckout();
+            renderAccount();
+            renderOrders();
+            renderKitchen();
+            renderShipper();
+            renderAdmin();
+            renderReportFilters();
+            if (["Admin", "Manager"].includes(activeRole())) renderReports();
+            const customerOrders = state.orders.filter(order => Number(order.CustomerID) === state.customerId);
+            $("#customer-count").textContent = customerOrders.length;
+            $("#track-count").textContent = customerOrders.filter(order => order.OrderStatus !== "Completed").length;
+            $("#kitchen-count").textContent = state.orders.filter(order => ["Pending", "Cooking"].includes(order.OrderStatus)).length;
+            $("#shipper-count").textContent = state.tasks.filter(task => ["Assigned", "Delivering"].includes(task.DeliveryStatus)).length;
+        }
+
+        function renderHubs() {
+            const host = $("#customer-hubs");
+            if (!state.hubs.length) {
+                host.innerHTML = '<div class="empty-state"><strong>No kitchen hubs available</strong>Add a hub from the Admin Portal.</div>';
+                return;
+            }
+            host.innerHTML = state.hubs.map(hub => {
+                const capacity = Number(hub.CapacityThreshold) || 1;
+                const active = Number(hub.ActiveOrders) || 0;
+                const busy = Boolean(hub.IsBusy);
+                const isSelected = Number(state.selectedHubId) === hub.HubID;
+                const progress = Math.min(100, active / capacity * 100);
+                return `<button class="hub-card${isSelected ? " selected" : ""}${busy ? " busy" : ""}" type="button" data-hub-id="${hub.HubID}" ${busy ? "disabled" : ""}>
+                    <div class="hub-card-top"><span class="hub-code">${hubCode(hub.HubID)}</span><span class="status-pill ${busy ? "red" : "green"}">${busy ? "BUSY" : "ACTIVE"}</span></div>
+                    <h3>${escapeHtml(hubDisplayName(hub))}</h3><div class="hub-location">${escapeHtml(safeLocation(hub))}</div>
+                    <div class="hub-card-bottom hub-workload"><span>Workload</span><strong>${active}/${capacity}</strong></div>
+                    <div class="capacity-track"><div class="capacity-fill${busy ? " busy" : ""}" style="width:${progress}%"></div></div>
+                </button>`;
+            }).join("");
+            $$("[data-hub-id]").forEach(button => button.addEventListener("click", () => {
+                state.selectedHubId = Number(button.dataset.hubId);
+                const hubMenu = state.menu.filter(item => Number(item.HubID) === state.selectedHubId && item.IsActive !== false);
+                if (!hubMenu.some(item => item.ItemID === Number(state.selectedItemId))) {
+                    state.selectedItemId = hubMenu.find(item => item.IsAvailable)?.ItemID || hubMenu[0]?.ItemID || null;
+                }
+                if (!hubMenu.some(item => item.BrandName === state.brand)) state.brand = "All Brands";
+                renderHubs();
+                renderMenu();
+                renderCheckout();
+                renderMenuEditor();
+                $("#checkout-district").textContent = selectedHub() ? hubDisplayName(selectedHub()).replace("Hub", "").trim() : "District 1";
+            }));
+        }
+
+        function renderMenu() {
+            const hubMenu = state.menu.filter(item =>
+                Number(item.HubID) === Number(state.selectedHubId) && item.IsActive !== false
+            );
+            const brands = [...new Set(hubMenu.map(item => item.BrandName))];
+            const filters = ["All Brands", ...brands];
+            $("#brand-filters").innerHTML = filters.map(brand =>
+                `<button class="chip${state.brand === brand ? " active" : ""}" data-brand="${escapeHtml(brand)}" type="button">${escapeHtml(brand)}</button>`
+            ).join("");
+            $$("[data-brand]").forEach(button => button.addEventListener("click", () => {
+                state.brand = button.dataset.brand;
+                renderMenu();
+            }));
+            const query = $("#menu-search").value.trim().toLowerCase();
+            const visible = hubMenu.filter(item =>
+                (state.brand === "All Brands" || item.BrandName === state.brand) &&
+                `${item.ItemName} ${item.BrandName}`.toLowerCase().includes(query)
+            );
+            $("#dish-grid").innerHTML = visible.length ? visible.map(item => {
+                const selected = Number(state.selectedItemId) === item.ItemID;
+                return `<article class="dish-card">
+                    <div class="dish-art">${item.BrandName.toLowerCase().includes("pho") ? "🍜" : item.BrandName.toLowerCase().includes("banh") ? "🥖" : "🥗"}</div>
+                    <div class="dish-info"><div class="dish-brand">${escapeHtml(item.BrandName)}</div>
+                    <h3>${escapeHtml(item.ItemName)}</h3><div class="dish-description">${item.IsAvailable ? "Freshly prepared at your selected hub" : "Currently unavailable"}</div>
+                    <div class="dish-bottom"><span class="price">${money(item.Price)}</span>
+                    <button class="button small${selected ? " dark" : ""}" type="button" data-add-item="${item.ItemID}" ${item.IsAvailable ? "" : "disabled"}>${selected ? "Selected" : "＋ Add"}</button></div></div>
+                </article>`;
+            }).join("") : '<div class="empty-state" style="grid-column:1/-1"><strong>No matching dishes</strong>Try another brand or search term.</div>';
+            $$("[data-add-item]").forEach(button => button.addEventListener("click", () => {
+                state.selectedItemId = Number(button.dataset.addItem);
+                state.quantity = 1;
+                renderMenu();
+                renderCheckout();
+            }));
+        }
+
+        function cartTotal() {
+            const item = selectedItem();
+            const subtotal = item ? item.Price * state.quantity : 0;
+            const address = state.addresses.find(item => item.StreetAddress === $("#delivery-address").value.trim());
+            const delivery = item && address ? Math.round(Number(address.DistanceKm) * deliveryFeePerKm) : 0;
+            const voucherCode = $("#voucher-code").value.trim().toUpperCase();
+            const voucher = voucherCode === "SAIGON10" ? 10000 : voucherCode === "WELCOME20K" ? 20000 : 0;
+            return { subtotal, delivery, voucher, total: Math.max(0, subtotal + delivery - voucher), address };
+        }
+
+        function renderCheckout() {
+            const item = selectedItem();
+            const cart = $("#cart-content");
+            if (!item) {
+                cart.innerHTML = '<div class="empty-state"><strong>Your cart is empty</strong>Select a dish to begin your order.</div>';
+            } else {
+                cart.innerHTML = `<div class="cart-item">
+                    <div><div class="cart-item-title">${escapeHtml(item.ItemName)}</div><span class="small-muted">${money(item.Price)} each</span></div>
+                    <div class="quantity-control"><button type="button" data-quantity="-1" aria-label="Giảm số lượng">−</button><strong>${state.quantity}</strong><button type="button" data-quantity="1" aria-label="Tăng số lượng">＋</button></div>
+                </div>`;
+                $$("[data-quantity]").forEach(button => button.addEventListener("click", () => {
+                    state.quantity = Math.max(1, state.quantity + Number(button.dataset.quantity));
+                    renderCheckout();
+                }));
+            }
+            const totals = cartTotal();
+            $("#checkout-totals").innerHTML = `<div class="total-row"><span>Subtotal</span><strong>${money(totals.subtotal)}</strong></div>
+                <div class="total-row"><span>Delivery${totals.address ? ` · ${Number(totals.address.DistanceKm).toFixed(1)} km` : ""}</span><strong>${money(totals.delivery)}</strong></div>
+                ${totals.voucher ? `<div class="total-row"><span>Voucher discount</span><strong style="color:var(--green)">−${money(totals.voucher)}</strong></div>` : ""}
+                <div class="total-row grand"><span>Total</span><strong>${money(totals.total)}</strong></div>`;
+            $("#place-order").disabled = !item || !item.IsAvailable || !selectedHub() ||
+                Boolean(selectedHub()?.IsBusy) || !totals.address ||
+                Number(totals.address.DistanceKm) > Number(selectedHub()?.MaxDeliveryDistanceKm || 15);
+        }
+
+        function renderOrders() {
+            const orders = state.orders
+                .filter(order => Number(order.CustomerID) === state.customerId)
+                .sort((a, b) => b.OrderID - a.OrderID);
+            $("#customer-orders").innerHTML = orders.length ? orders.map(order => {
+                const status = order.OrderStatus || "Pending";
+                const style = status === "Completed" ? "green" : status === "Cooking" ? "blue" : "yellow";
+                return `<article class="order-row">
+                    <div><div class="order-code">${orderCode(order.OrderID)}</div><div class="order-desc">${escapeHtml(order.CreatedAt || "")}</div></div>
+                    <div><strong>${escapeHtml(order.ItemName || "Order")}</strong><div class="order-desc">${Number(order.Quantity) || 1} × ${money(order.TotalAmount)}</div></div>
+                    <div>${escapeHtml(order.HubName || "Kitchen hub")}</div>
+                    <span class="status-pill ${style}">${escapeHtml(status)}</span>
+                    <strong>${money(order.TotalAmount)}</strong>
+                </article>`;
+            }).join("") : '<div class="empty-state"><strong>No orders yet</strong>Your live orders and delivery progress will appear here.</div>';
+        }
+
+        function renderAccount() {
+            $("#customer-name").textContent = state.customerName;
+            $("#customer-avatar").textContent = state.customerName.split(/\s+/).slice(0, 2).map(part => part[0]).join("").toUpperCase();
+            $(".local-tag").textContent = state.customerType.toUpperCase();
+            $("#account-customer-name").textContent = state.customerName;
+            $("#account-customer-type").textContent = `Customer type: ${state.customerType}`;
+            $("#account-customer-id").textContent = `Customer ID: ${state.customerId}`;
+            $("#saved-address-list").innerHTML = state.addresses.length ? state.addresses.map(address => `
+                <div class="address-row">
+                    <div><button class="button outline small" type="button" data-checkout-address="${escapeHtml(address.StreetAddress)}">${escapeHtml(address.StreetAddress)}</button>
+                    <span class="small-muted">${Number(address.DistanceKm).toFixed(1)} km</span></div>
+                    <div class="action-row"><button class="button outline small" type="button" data-edit-address="${address.AddressID}">Edit</button>
+                    <button class="button soft-red small" type="button" data-delete-address="${address.AddressID}">Delete</button></div>
+                </div>
+            `).join("") : '<p class="small-muted">No saved addresses for this customer. Enter an address at checkout.</p>';
+            $("#saved-addresses").innerHTML = state.addresses.map(address =>
+                `<option value="${escapeHtml(address.StreetAddress)}"></option>`
+            ).join("");
+            $("#saved-address-buttons").innerHTML = state.addresses.map(address =>
+                `<button class="voucher-chip" type="button" data-checkout-address="${escapeHtml(address.StreetAddress)}">⌖ ${escapeHtml(address.StreetAddress)} · ${Number(address.DistanceKm).toFixed(1)} km</button>`
+            ).join("");
+            if (!state.addresses.some(address => address.StreetAddress === $("#delivery-address").value) && state.addresses.length) {
+                $("#delivery-address").value = state.addresses[0].StreetAddress;
+            }
+            $$("[data-checkout-address]").forEach(button => button.addEventListener("click", () => {
+                $("#delivery-address").value = button.dataset.checkoutAddress;
+                $("#delivery-address").focus();
+                renderCheckout();
+            }));
+            $$("[data-edit-address]").forEach(button => button.addEventListener("click", () => editAddress(button.dataset.editAddress)));
+            $$("[data-delete-address]").forEach(button => button.addEventListener("click", () => deleteAddress(button.dataset.deleteAddress)));
+            renderPaymentOptions();
+        }
+
+        function renderPaymentOptions() {
+            const tourist = state.customerType === "Tourist";
+            $("#payment-label").textContent = `Payment (${tourist ? "TOURIST" : "LOCAL"})`;
+            const options = tourist
+                ? [["InternationalCard", "International card"], ["COD", "COD"]]
+                : [["MoMo", "MoMo"], ["VNPay", "VNPay"], ["ZaloPay", "ZaloPay"], ["COD", "COD"]];
+            if (!options.some(([value]) => value === state.payment)) state.payment = options[0][0];
+            $("#payment-grid").innerHTML = options.map(([value, label]) =>
+                `<button class="payment-option${state.payment === value ? " active" : ""}" data-payment="${value}" type="button">${label}</button>`
+            ).join("");
+            $$(".payment-option").forEach(button => button.addEventListener("click", () => {
+                state.payment = button.dataset.payment;
+                renderPaymentOptions();
+            }));
+        }
+
+        function editAddress(id) {
+            const address = state.addresses.find(item => item.AddressID === Number(id));
+            if (!address) return;
+            state.editingAddressId = address.AddressID;
+            const form = $("#address-form");
+            form.elements.street_address.value = address.StreetAddress;
+            form.elements.distance_km.value = address.DistanceKm;
+            form.querySelector('button[type="submit"]').textContent = "Save changes";
+            $("#cancel-address-edit").hidden = false;
+        }
+
+        function cancelAddressEdit() {
+            state.editingAddressId = null;
+            const form = $("#address-form");
+            form.reset();
+            form.querySelector('button[type="submit"]').textContent = "Save address";
+            $("#cancel-address-edit").hidden = true;
+        }
+
+        async function saveAddress(event) {
+            event.preventDefault();
+            const form = event.currentTarget;
+            const values = Object.fromEntries(new FormData(form).entries());
+            const editing = state.editingAddressId;
+            try {
+                await api(editing ? `/api/customer/addresses/${editing}` : "/api/customer/addresses", {
+                    method: editing ? "PUT" : "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        street_address: values.street_address,
+                        distance_km: Number(values.distance_km)
+                    })
+                });
+                cancelAddressEdit();
+                toast(editing ? "Address updated." : "Address saved.");
+                await refreshData();
+            } catch (error) {
+                toast(error.message, true);
+            }
+        }
+
+        async function deleteAddress(id) {
+            const address = state.addresses.find(item => item.AddressID === Number(id));
+            if (!address || !window.confirm(`Delete "${address.StreetAddress}"?`)) return;
+            try {
+                await api(`/api/customer/addresses/${id}`, { method: "DELETE" });
+                toast("Address deleted.");
+                await refreshData();
+            } catch (error) {
+                toast(error.message, true);
+            }
+        }
+
+        function renderKitchen() {
+            const pending = state.orders.filter(order => order.OrderStatus === "Pending");
+            const cooking = state.orders.filter(order => order.OrderStatus === "Cooking");
+            const ready = state.orders.filter(order => order.OrderStatus === "Ready");
+            $("#kpi-pending").textContent = pending.length;
+            $("#kpi-cooking").textContent = cooking.length;
+            $("#kpi-ready").textContent = ready.length;
+            $("#count-pending").textContent = pending.length;
+            $("#count-cooking").textContent = cooking.length;
+            $("#count-ready").textContent = ready.length;
+            $("#tickets-pending").innerHTML = renderTickets(pending, "pending");
+            $("#tickets-cooking").innerHTML = renderTickets(cooking, "cooking");
+            $("#tickets-ready").innerHTML = renderTickets(ready, "ready");
+            $$("[data-accept-order]").forEach(button => button.addEventListener("click", () => acceptOrder(button.dataset.acceptOrder, button)));
+            $$("[data-reject-order]").forEach(button => button.addEventListener("click", () => rejectOrder(button.dataset.rejectOrder, false, button)));
+            $$("[data-reject-out-of-stock]").forEach(button => button.addEventListener("click", () => rejectOrder(button.dataset.rejectOutOfStock, true, button)));
+            $$("[data-mark-ready]").forEach(button => button.addEventListener("click", () => markReady(button.dataset.markReady, button)));
+        }
+
+        function renderTickets(orders, lane) {
+            if (!orders.length) return '<div class="empty-state"><strong>All clear</strong>No orders in this lane.</div>';
+            return orders.map(order => `<article class="ticket">
+                <div class="ticket-top"><span class="ticket-id">TK-${String(order.OrderID).padStart(3, "0")} <span class="small-muted">/ ${orderCode(order.OrderID)}</span></span><span class="ticket-time">${escapeHtml((order.CreatedAt || "").slice(-8, -3) || "Now")}</span></div>
+                <div class="ticket-customer">${escapeHtml(order.CustomerName || "Customer")}</div>
+                <div class="ticket-items">${Number(order.Quantity) || 1}× ${escapeHtml(order.ItemName || "Menu item")}<br>${escapeHtml(order.HubName || "")}</div>
+                <div class="ticket-note">📝 ${escapeHtml(order.DeliveryAddress || "Standard preparation")}</div>
+                ${lane === "pending" ? `<div class="ticket-actions">
+                    <button class="button" data-accept-order="${order.OrderID}" type="button">Accept</button>
+                    <button class="button soft-red" data-reject-order="${order.OrderID}" type="button">Reject</button>
+                    <button class="button outline" data-reject-out-of-stock="${order.OrderID}" type="button">Out of stock</button>
+                </div>` : lane === "cooking" ? `<div class="ticket-actions"><button class="button" data-mark-ready="${order.OrderID}" type="button">Ready for Delivery</button></div>` : '<div class="ticket-done">✓ Ready for delivery • Shipper assigned</div>'}
+            </article>`).join("");
+        }
+
+        async function acceptOrder(id, button) {
+            button.disabled = true;
+            try {
+                await api(`/api/kitchen/accept/${id}`, { method: "PUT" });
+                toast(`${orderCode(id)} accepted.`);
+                await refreshData();
+            } catch (error) {
+                button.disabled = false;
+                toast(error.message, true);
+            }
+        }
+
+        async function rejectOrder(id, markItemUnavailable, button) {
+            const reason = window.prompt("Enter the rejection reason:");
+            if (!reason || reason.trim().length < 3) return;
+            button.disabled = true;
+            try {
+                await api(`/api/kitchen/reject/${id}`, {
+                    method: "PUT",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ reason: reason.trim(), mark_item_unavailable: markItemUnavailable })
+                });
+                toast(`${orderCode(id)} rejected.`);
+                await refreshData();
+            } catch (error) {
+                button.disabled = false;
+                toast(error.message, true);
+            }
+        }
+
+        async function markReady(id, button) {
+            button.disabled = true;
+            try {
+                await api(`/api/kitchen/ready/${id}`, { method: "PUT" });
+                toast(`${orderCode(id)} marked ready and assigned to a shipper.`);
+                await refreshData();
+            } catch (error) {
+                button.disabled = false;
+                toast(error.message, true);
+            }
+        }
+
+        function renderShipper() {
+            const active = state.tasks.filter(task => ["Assigned", "Delivering"].includes(task.DeliveryStatus));
+            const history = state.tasks.filter(task => !["Assigned", "Delivering"].includes(task.DeliveryStatus));
+            $("#shipper-name").textContent = state.tasks[0]?.ShipperName || "No shipper assigned";
+            $("#cod-ledger").textContent = money(state.dailyCod);
+            $("#history-count").textContent = history.length;
+            $("#active-tasks").innerHTML = active.length ? active.map(task => `<article class="task-card">
+                <div class="row-between"><h3>DT-${String(task.TaskID).padStart(3, "0")} • ${orderCode(task.OrderID)}</h3><span class="status-pill yellow">${escapeHtml(task.DeliveryStatus)}</span></div>
+                <div class="task-line">Pickup: <strong>${escapeHtml(task.HubName || "Cloud Kitchen")}</strong></div>
+                <div class="task-line">Drop-off: <strong>${escapeHtml(task.CustomerName || "Customer")}</strong> — ${escapeHtml(task.DeliveryAddress || "")}</div>
+                <div class="task-line">Payment: <span class="status-pill ${task.PaymentMethod === "COD" ? "yellow" : "green"}">${task.PaymentMethod === "COD" ? `COD: ${money(task.CODAmount)}` : "Paid online"}</span></div>
+                ${task.DeliveryStatus === "Assigned"
+                    ? `<button class="button dark full-width" type="button" data-pickup="${task.OrderID}">Confirm Pickup</button>`
+                    : `${task.PaymentMethod === "COD" ? `<label class="task-line"><input type="checkbox" data-cod-collected="${task.OrderID}"> Collected COD cash</label>` : ""}
+                    <button class="button dark full-width" type="button" data-deliver="${task.OrderID}">Confirm Delivery</button>`}
+                <button class="button soft-red full-width" type="button" data-fail-delivery="${task.OrderID}">Report Failed Delivery</button>
+            </article>`).join("") : '<div class="empty-state" style="margin-top:12px"><strong>No active delivery tasks</strong>Orders marked ready by the kitchen appear here.</div>';
+            $("#task-history").innerHTML = history.length ? history.map(task => `<div class="history-row">
+                <div><strong>DT-${String(task.TaskID).padStart(3, "0")} (${orderCode(task.OrderID)})</strong><div class="small-muted">${escapeHtml(task.CompletedAt || task.DeliveryStatus)}${task.FailureReason ? ` · ${escapeHtml(task.FailureReason)}` : ""}</div></div>
+                <span class="status-pill ${task.DeliveryStatus === "Completed" ? "green" : "red"}">${escapeHtml(task.DeliveryStatus)}</span>
+            </div>`).join("") : '<div class="empty-state"><strong>No completed deliveries</strong>Delivery history will appear here.</div>';
+            $$("[data-pickup]").forEach(button => button.addEventListener("click", () => confirmPickup(button.dataset.pickup, button)));
+            $$("[data-deliver]").forEach(button => button.addEventListener("click", () => completeDelivery(button.dataset.deliver, button)));
+            $$("[data-fail-delivery]").forEach(button => button.addEventListener("click", () => failDelivery(button.dataset.failDelivery, button)));
+        }
+
+        async function confirmPickup(id, button) {
+            button.disabled = true;
+            try {
+                await api(`/api/shipper/pickup/${id}`, { method: "PUT" });
+                toast(`${orderCode(id)} pickup confirmed.`);
+                await refreshData();
+            } catch (error) {
+                button.disabled = false;
+                toast(error.message, true);
+            }
+        }
+
+        async function completeDelivery(id, button) {
+            button.disabled = true;
+            try {
+                const checkbox = $(`[data-cod-collected="${id}"]`);
+                await api(`/api/shipper/deliver/${id}`, {
+                    method: "PUT",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ cod_collected: checkbox ? checkbox.checked : true })
+                });
+                toast(`${orderCode(id)} delivery completed.`);
+                await refreshData();
+            } catch (error) {
+                button.disabled = false;
+                toast(error.message, true);
+            }
+        }
+
+        async function failDelivery(id, button) {
+            const reason = window.prompt("Why did this delivery fail?");
+            if (!reason || reason.trim().length < 3) return;
+            const photoProofUrl = window.prompt("Enter the photo proof URL:");
+            if (!photoProofUrl || !photoProofUrl.trim()) return;
+            button.disabled = true;
+            try {
+                await api(`/api/shipper/fail/${id}`, {
+                    method: "PUT",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ reason: reason.trim(), photo_proof_url: photoProofUrl.trim() })
+                });
+                toast(`${orderCode(id)} failure recorded and office alerted.`);
+                await refreshData();
+            } catch (error) {
+                button.disabled = false;
+                toast(error.message, true);
+            }
+        }
+
+        function renderAdmin() {
+            $("#admin-hub-count").textContent = state.hubs.length;
+            $("#admin-menu-count").textContent = state.menu.length;
+            $("#admin-brand-count").textContent = state.brands.length;
+            $("#admin-hub-rows").innerHTML = state.hubs.map(hub => `<tr>
+                <td><strong>${hubCode(hub.HubID)} • ${escapeHtml(hubDisplayName(hub))}</strong></td>
+                <td>${escapeHtml(hub.Location)}</td>
+                <td><strong>${hub.ActiveOrders}/${hub.CapacityThreshold}</strong></td>
+                <td><span class="status-pill ${hub.IsBusy ? "red" : "green"}">${hub.IsBusy ? "BUSY" : "ACTIVE"}</span></td>
+                <td><div class="action-row">
+                    <button class="button outline small" type="button" data-edit-hub="${hub.HubID}">Edit</button>
+                    <button class="button soft-red small" type="button" data-delete-hub="${hub.HubID}">Delete</button>
+                </div></td>
+            </tr>`).join("") || '<tr><td colspan="5">No hubs configured.</td></tr>';
+            $("#admin-brand-rows").innerHTML = state.brands.map(brand => `<tr>
+                <td><strong>${escapeHtml(brand.BrandName)}</strong></td>
+                <td>${escapeHtml(brand.Description || "—")}</td>
+                <td>${brand.ItemCount}</td>
+                <td><div class="action-row">
+                    <button class="button outline small" type="button" data-edit-brand="${brand.BrandID}">Edit</button>
+                    <button class="button soft-red small" type="button" data-delete-brand="${brand.BrandID}" ${brand.BrandName === "Uncategorized" ? "disabled" : ""}>Delete</button>
+                </div></td>
+            </tr>`).join("") || '<tr><td colspan="4">No brands configured.</td></tr>';
+            $("#admin-menu-rows").innerHTML = state.menu.map(item => `<tr>
+                <td><strong>${escapeHtml(item.ItemName)}</strong></td>
+                <td>${escapeHtml(item.HubName || hubDisplayName(state.hubs.find(hub => hub.HubID === item.HubID) || {}))}</td>
+                <td>${escapeHtml(item.BrandName)}</td>
+                <td>${money(item.Price)}</td>
+                <td><span class="status-pill ${!item.IsActive ? "red" : item.IsAvailable ? "green" : "yellow"}">${!item.IsActive ? "ARCHIVED" : item.IsAvailable ? "AVAILABLE" : "OUT OF STOCK"}</span></td>
+                <td><div class="action-row">
+                    <button class="button outline small" type="button" data-edit-menu="${item.ItemID}">Edit</button>
+                    ${item.IsActive ? `<button class="button ${item.IsAvailable ? "soft-red" : "green"} small" type="button" data-toggle-item="${item.ItemID}" data-next-state="${!item.IsAvailable}">${item.IsAvailable ? "Out of stock" : "Enable"}</button>
+                    <button class="button soft-red small" type="button" data-archive-menu="${item.ItemID}">Archive</button>` : `<button class="button green small" type="button" data-restore-menu="${item.ItemID}">Restore</button>`}
+                </div></td>
+            </tr>`).join("") || '<tr><td colspan="6">No menu items configured.</td></tr>';
+            renderMenuEditor();
+            $$("[data-toggle-item]").forEach(button => button.addEventListener("click", () => toggleMenu(button.dataset.toggleItem, button.dataset.nextState === "true")));
+            $$("[data-edit-menu]").forEach(button => button.addEventListener("click", () => editMenuItem(button.dataset.editMenu)));
+            $$("[data-archive-menu]").forEach(button => button.addEventListener("click", () => archiveMenuItem(button.dataset.archiveMenu)));
+            $$("[data-restore-menu]").forEach(button => button.addEventListener("click", () => restoreMenuItem(button.dataset.restoreMenu)));
+            $$("[data-edit-hub]").forEach(button => button.addEventListener("click", () => editHub(button.dataset.editHub)));
+            $$("[data-delete-hub]").forEach(button => button.addEventListener("click", () => deleteHub(button.dataset.deleteHub)));
+            $$("[data-edit-brand]").forEach(button => button.addEventListener("click", () => editBrand(button.dataset.editBrand)));
+            $$("[data-delete-brand]").forEach(button => button.addEventListener("click", () => deleteBrand(button.dataset.deleteBrand)));
+        }
+
+        function renderMenuEditor() {
+            const form = $("#menu-form");
+            if (!form) return;
+            const selectedHub = form.elements.hub_id.value;
+            const selectedBrand = form.elements.brand_name.value;
+            form.elements.hub_id.innerHTML = state.hubs.map(hub =>
+                `<option value="${hub.HubID}">${escapeHtml(hub.HubName)}</option>`
+            ).join("");
+            form.elements.brand_name.innerHTML = state.brands.map(brand =>
+                `<option value="${escapeHtml(brand.BrandName)}">${escapeHtml(brand.BrandName)}</option>`
+            ).join("");
+            if (state.hubs.some(hub => String(hub.HubID) === selectedHub)) form.elements.hub_id.value = selectedHub;
+            if (state.brands.some(brand => brand.BrandName === selectedBrand)) form.elements.brand_name.value = selectedBrand;
+        }
+
+        function editMenuItem(id) {
+            const item = state.menu.find(row => row.ItemID === Number(id));
+            if (!item) return;
+            state.editingMenuItemId = item.ItemID;
+            renderMenuEditor();
+            const form = $("#menu-form");
+            form.elements.hub_id.value = item.HubID;
+            form.elements.brand_name.value = item.BrandName;
+            form.elements.item_name.value = item.ItemName;
+            form.elements.price.value = item.Price;
+            form.querySelector('button[type="submit"]').textContent = "Save changes";
+            form.classList.add("active");
+        }
+
+        function cancelMenuEdit() {
+            state.editingMenuItemId = null;
+            const form = $("#menu-form");
+            form.reset();
+            form.querySelector('button[type="submit"]').textContent = "Save Menu Item";
+            form.classList.remove("active");
+            renderMenuEditor();
+        }
+
+        async function saveMenuItem(event) {
+            event.preventDefault();
+            const form = event.currentTarget;
+            const values = Object.fromEntries(new FormData(form).entries());
+            const editing = state.editingMenuItemId;
+            try {
+                await api(editing ? `/api/admin/menu/${editing}` : "/api/admin/menu", {
+                    method: editing ? "PUT" : "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        hub_id: Number(values.hub_id),
+                        brand_name: values.brand_name,
+                        item_name: values.item_name,
+                        price: Number(values.price)
+                    })
+                });
+                cancelMenuEdit();
+                toast(editing ? "Menu item updated." : "Menu item created.");
+                await refreshData();
+            } catch (error) {
+                toast(error.message, true);
+            }
+        }
+
+        async function archiveMenuItem(id) {
+            const item = state.menu.find(row => row.ItemID === Number(id));
+            if (!item || !window.confirm(`Archive "${item.ItemName}"?`)) return;
+            try {
+                await api(`/api/admin/menu/${id}`, { method: "DELETE" });
+                toast("Menu item archived.");
+                await refreshData();
+            } catch (error) {
+                toast(error.message, true);
+            }
+        }
+
+        async function restoreMenuItem(id) {
+            try {
+                await api(`/api/admin/menu/${id}`, {
+                    method: "PUT",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ is_active: true, is_available: true })
+                });
+                toast("Menu item restored.");
+                await refreshData();
+            } catch (error) {
+                toast(error.message, true);
+            }
+        }
+
+        function editHub(id) {
+            const hub = state.hubs.find(item => item.HubID === Number(id));
+            if (!hub) return;
+            state.editingHubId = hub.HubID;
+            const form = $("#add-hub-form");
+            form.elements.hub_name.value = hubDisplayName(hub);
+            form.elements.location.value = hub.Location;
+            form.elements.capacity_threshold.value = hub.CapacityThreshold;
+            form.elements.max_delivery_distance_km.value = hub.MaxDeliveryDistanceKm || 15;
+            form.querySelector('button[type="submit"]').textContent = "Save Changes";
+            form.classList.add("active");
+        }
+
+        function cancelHubEdit() {
+            state.editingHubId = null;
+            const form = $("#add-hub-form");
+            form.reset();
+            form.querySelector('button[type="submit"]').textContent = "Save Hub";
+            form.classList.remove("active");
+        }
+
+        async function deleteHub(id) {
+            const hub = state.hubs.find(item => item.HubID === Number(id));
+            if (!hub || !window.confirm(`Delete "${hubDisplayName(hub)}"? Hubs with order history cannot be deleted.`)) return;
+            try {
+                await api(`/api/admin/hubs/${id}`, { method: "DELETE" });
+                toast("Hub deleted.");
+                await refreshData();
+            } catch (error) { toast(error.message, true); }
+        }
+
+        function editBrand(id) {
+            const brand = state.brands.find(item => item.BrandID === Number(id));
+            if (!brand) return;
+            state.editingBrandId = brand.BrandID;
+            const form = $("#brand-form");
+            form.elements.brand_name.value = brand.BrandName;
+            form.elements.description.value = brand.Description || "";
+            form.querySelector('button[type="submit"]').textContent = "Save Changes";
+            form.classList.add("active");
+        }
+
+        function cancelBrandEdit() {
+            state.editingBrandId = null;
+            const form = $("#brand-form");
+            form.reset();
+            form.querySelector('button[type="submit"]').textContent = "Save Brand";
+            form.classList.remove("active");
+        }
+
+        async function deleteBrand(id) {
+            const brand = state.brands.find(item => item.BrandID === Number(id));
+            if (!brand || !window.confirm(`Delete "${brand.BrandName}"? Its ${brand.ItemCount} menu item(s) will be moved to Uncategorized.`)) return;
+            try {
+                const result = await api(`/api/admin/brands/${id}`, { method: "DELETE" });
+                toast(result.message);
+                await refreshData();
+            } catch (error) { toast(error.message, true); }
+        }
+
+        async function toggleMenu(id, available) {
+            try {
+                await api(`/api/admin/menu/${id}/availability?is_available=${available}`, { method: "PUT" });
+                toast(available ? "Menu item is available again." : "Menu item marked out of stock.");
+                await refreshData();
+            } catch (error) { toast(error.message, true); }
+        }
+
+        async function saveBrand(event) {
+            event.preventDefault();
+            const form = event.currentTarget;
+            const submitButton = form.querySelector('button[type="submit"]');
+            const values = Object.fromEntries(new FormData(form).entries());
+            const editing = state.editingBrandId;
+            submitButton.disabled = true;
+            try {
+                await api(editing ? `/api/admin/brands/${editing}` : "/api/admin/brands", {
+                    method: editing ? "PUT" : "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ brand_name: values.brand_name, description: values.description })
+                });
+                cancelBrandEdit();
+                toast(editing ? "Brand updated." : "Brand created.");
+                await refreshData();
+            } catch (error) {
+                toast(error.message, true);
+            } finally {
+                submitButton.disabled = false;
+            }
+        }
+
+        function renderReportFilters() {
+            const hubValue = $("#report-hub").value;
+            const brandValue = $("#report-brand").value;
+            $("#report-hub").innerHTML = '<option value="">All Hubs</option>' + state.hubs.map(hub => `<option value="${hub.HubID}">${escapeHtml(hub.HubName)}</option>`).join("");
+            $("#report-brand").innerHTML = '<option value="">All Brands</option>' + [...new Set(state.menu.map(item => item.BrandName))].map(brand => `<option value="${escapeHtml(brand)}">${escapeHtml(brand)}</option>`).join("");
+            $("#report-hub").value = state.hubs.some(hub => String(hub.HubID) === hubValue) ? hubValue : "";
+            $("#report-brand").value = [...new Set(state.menu.map(item => item.BrandName))].includes(brandValue) ? brandValue : "";
+        }
+
+        async function renderReports() {
+            if (!["Admin", "Manager"].includes(activeRole())) return;
+            const query = new URLSearchParams();
+            if ($("#report-from").value) query.set("from_date", $("#report-from").value);
+            if ($("#report-to").value) query.set("to_date", $("#report-to").value);
+            if ($("#report-hub").value) query.set("hub_id", $("#report-hub").value);
+            if ($("#report-brand").value) query.set("brand", $("#report-brand").value);
+            try {
+                const report = await api(`/api/admin/reports?${query.toString()}`);
+                const orders = report.Orders;
+                state.reportSummary = report;
+                state.reportOrders = orders;
+                const workload = report.HubWorkload || [];
+                const utilization = workload.length ? Math.round(workload.reduce((sum, hub) =>
+                    sum + Math.min(1, hub.ActiveOrders / Math.max(1, hub.CapacityThreshold)), 0) / workload.length * 100) : 0;
+                $("#report-revenue").textContent = money(report.TotalRevenue);
+                $("#report-orders").textContent = `${report.CompletedOrders} / ${report.TotalOrders}`;
+                $("#report-utilization").textContent = `${utilization}%`;
+                $("#report-success").innerHTML = `${report.DeliverySuccessRate}% <small id="report-cod">(${money(report.TotalCOD)})</small>`;
+                $("#detail-order-count").textContent = orders.length;
+                renderRevenueChart(orders);
+                renderDonut(orders);
+                $("#report-order-rows").innerHTML = orders.length ? [...orders].sort((a, b) => b.OrderID - a.OrderID).map(order => `<tr>
+                    <td><strong>${orderCode(order.OrderID)}</strong></td><td>${escapeHtml(order.CreatedAt || "")}</td>
+                    <td>${escapeHtml(order.HubName || "")}</td><td>${escapeHtml(order.CustomerName || "Customer")}</td>
+                    <td><strong>${escapeHtml(order.OrderStatus || "")}</strong></td><td style="color:var(--coral-dark);font-weight:850">${money(order.TotalAmount)}</td>
+                </tr>`).join("") : '<tr><td colspan="6">No data found for the selected filters.</td></tr>';
+            } catch (error) {
+                toast(`Unable to generate report: ${error.message}`, true);
+            }
+        }
+
+        function renderRevenueChart(orders) {
+            const orderVolume = $("#report-metric").value === "orders";
+            const totals = new Map(state.hubs.map(hub => [hub.HubID, { name: hub.HubName, total: 0 }]));
+            orders.forEach(order => {
+                if (!totals.has(order.HubID)) totals.set(order.HubID, { name: order.HubName || "Unknown Hub", total: 0 });
+                if (orderVolume) totals.get(order.HubID).total += 1;
+                else if (order.OrderStatus === "Completed") {
+                    totals.get(order.HubID).total += Number(order.TotalAmount || 0);
+                }
+            });
+            const entries = [...totals.values()];
+            const max = Math.max(1, ...entries.map(entry => entry.total));
+            $("#revenue-chart-title").textContent = orderVolume ? "Order Volume by Cloud Hub" : "Revenue by Cloud Hub (VND)";
+            $("#revenue-chart").innerHTML = entries.length ? entries.map((entry, index) => `<div class="bar-column">
+                <span class="bar-value">${orderVolume ? `${entry.total} orders` : money(entry.total)}</span>
+                <div class="bar" style="height:${Math.max(3, entry.total / max * 175)}px;${index % 2 ? "background:#62d6ab" : ""}"></div>
+                <span class="bar-label">${escapeHtml(entry.name.replace(" Cloud Hub", ""))}</span>
+            </div>`).join("") : '<div class="empty-state" style="width:100%">No hub data available.</div>';
+        }
+
+        function renderDonut(orders) {
+            const colors = { Pending: "#ffd44f", Cooking: "#78aef1", Ready: "#6addb4", Delivering: "#9e87ed", Completed: "#31c998", Rejected: "#f17e8e", Failed: "#ef6f76" };
+            const counts = Object.keys(colors).map(status => orders.filter(order => order.OrderStatus === status).length);
+            const total = counts.reduce((sum, count) => sum + count, 0);
+            let cursor = 0;
+            const pieces = Object.entries(colors).map(([status, color]) => {
+                const count = orders.filter(order => order.OrderStatus === status).length;
+                if (!total) return `${color} ${cursor}% ${cursor}%`;
+                const end = cursor + count / total * 100;
+                const segment = `${color} ${cursor}% ${end}%`;
+                cursor = end;
+                return segment;
+            });
+            $("#status-donut").style.background = `conic-gradient(${pieces.join(", ")})`;
+            $("#status-donut").title = total ? `${total} total orders` : "No orders";
+        }
+
+        async function placeOrder() {
+            const item = selectedItem();
+            const hub = selectedHub();
+            if (!item || !hub) return toast("Choose an available menu item and kitchen hub first.", true);
+            const totals = cartTotal();
+            if (!totals.address) return toast("Save and select a delivery address first.", true);
+            if (Number(totals.address.DistanceKm) > Number(hub.MaxDeliveryDistanceKm || 15)) {
+                return toast(`Address is outside this hub's ${hub.MaxDeliveryDistanceKm} km delivery range.`, true);
+            }
+            const paymentMethod = state.payment === "COD" ? "COD" : "Online";
+            const voucher = $("#voucher-code").value.trim().toUpperCase();
+            $("#place-order").disabled = true;
+            try {
+                const result = await api("/api/customer/order", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        customer_id: state.customerId,
+                        hub_id: hub.HubID,
+                        item_id: item.ItemID,
+                        quantity: state.quantity,
+                        address_id: totals.address.AddressID,
+                        delivery_address: totals.address.StreetAddress,
+                        voucher_code: voucher,
+                        payment_method: paymentMethod,
+                        payment_option: paymentMethod === "Online" ? state.payment : null
+                    })
+                });
+                $("#checkout-message").innerHTML = `<div class="notice success">Order ${orderCode(result.OrderID)} placed successfully · ${money(result.TotalAmount)}.</div>`;
+                state.quantity = 1;
+                $("#voucher-code").value = "";
+                $("#voucher-feedback").innerHTML = "";
+                await refreshData();
+                toast(`Order ${orderCode(result.OrderID)} sent to the kitchen.`);
+            } catch (error) {
+                $("#checkout-message").innerHTML = `<div class="notice error">${escapeHtml(error.message)}</div>`;
+                renderCheckout();
+            }
+        }
+
+        async function addHub(event) {
+            event.preventDefault();
+            const form = event.currentTarget;
+            const submitButton = form.querySelector('button[type="submit"]');
+            submitButton.disabled = true;
+            const values = Object.fromEntries(new FormData(form).entries());
+            const editing = state.editingHubId;
+            try {
+                await api(editing ? `/api/admin/hubs/${editing}` : "/api/admin/hubs", {
+                    method: editing ? "PUT" : "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        hub_name: values.hub_name,
+                        location: values.location,
+                        capacity_threshold: Number(values.capacity_threshold),
+                        max_delivery_distance_km: Number(values.max_delivery_distance_km)
+                    })
+                });
+                cancelHubEdit();
+                toast(editing ? "Cloud-kitchen hub updated." : "Cloud-kitchen hub created.");
+                await refreshData();
+            } catch (error) { toast(error.message, true); }
+            finally { submitButton.disabled = false; }
+        }
+
+        async function signOutAndLock() {
+            await signOut();
+        }
+
+        function exportCsv() {
+            const rows = [["Order", "Date", "Hub", "Customer", "Status", "Total"]];
+            state.reportOrders.forEach(order => rows.push([
+                orderCode(order.OrderID), order.CreatedAt || "", order.HubName || "",
+                order.CustomerName || "", order.OrderStatus || "", order.TotalAmount
+            ]));
+            const csv = rows.map(row => row.map(value => `"${String(value).replace(/"/g, '""')}"`).join(",")).join("\r\n");
+            const link = document.createElement("a");
+            link.href = URL.createObjectURL(new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" }));
+            link.download = "saigonbite-report.csv";
+            link.click();
+            URL.revokeObjectURL(link.href);
+        }
+
+        $$(".nav-button[data-view]").forEach(button => button.addEventListener("click", () => {
+            if (button.hidden) return;
+            $$(".nav-button").forEach(nav => nav.classList.toggle("active", nav === button));
+            $$(".view").forEach(view => view.classList.toggle("active", view.id === `view-${button.dataset.view}`));
+        }));
+        $$("[data-customer-tab]").forEach(button => button.addEventListener("click", () => {
+            $$("[data-customer-tab]").forEach(tab => tab.classList.toggle("active", tab === button));
+            $$(".subview").forEach(view => view.classList.toggle("active", view.id === `customer-${button.dataset.customerTab}`));
+        }));
+        $$("[data-admin-tab]").forEach(button => button.addEventListener("click", () => {
+            $$("[data-admin-tab]").forEach(tab => tab.classList.toggle("active", tab === button));
+            $$(".admin-subview").forEach(view => view.classList.toggle("active", view.id === `admin-${button.dataset.adminTab}`));
+        }));
+        $$("[data-refresh]").forEach(button => button.addEventListener("click", refreshData));
+        $("#menu-search").addEventListener("input", renderMenu);
+        $("#voucher-code").addEventListener("input", renderCheckout);
+        $("#apply-voucher").addEventListener("click", () => {
+            const code = $("#voucher-code").value.trim().toUpperCase();
+            if (code === "SAIGON10" || code === "WELCOME20K") {
+                $("#voucher-code").value = code;
+                const discount = code === "WELCOME20K" ? 20000 : 10000;
+                $("#voucher-feedback").innerHTML = `<div class="notice success">${code} applied — ${money(discount)} off.</div>`;
+                renderCheckout();
+            } else {
+                $("#voucher-feedback").innerHTML = `<div class="notice error">${code ? "Voucher code not recognized." : "Enter a voucher code first."}</div>`;
+            }
         });
-        const data = await res.json();
-        if (data.OrderID) document.getElementById('orderId').value = data.OrderID;
-        show(res, data);
-    }
+        $$(".voucher-chip").forEach(button => button.addEventListener("click", () => {
+            $("#voucher-code").value = button.dataset.voucher;
+            $("#apply-voucher").click();
+        }));
+        $$(".payment-option").forEach(button => button.addEventListener("click", () => {
+            state.payment = button.dataset.payment;
+            $$(".payment-option").forEach(option => option.classList.toggle("active", option === button));
+        }));
+        $("#place-order").addEventListener("click", placeOrder);
+        $("#toggle-register").addEventListener("click", () => {
+            const form = $("#customer-register-form");
+            form.hidden = !form.hidden;
+            $("#toggle-register").textContent = form.hidden ? "Create a customer account" : "Hide registration";
+        });
+        $("#customer-register-form").addEventListener("submit", registerCustomer);
+        $("#address-form").addEventListener("submit", saveAddress);
+        $("#cancel-address-edit").addEventListener("click", cancelAddressEdit);
+        $("#delivery-address").addEventListener("input", renderCheckout);
+        $$("[data-quick-role]").forEach(button => button.addEventListener("click", () => {
+            selectQuickRole(button.dataset.quickRole, button);
+        }));
+        $("#logout-button").addEventListener("click", signOutAndLock);
+        $("#show-add-hub").addEventListener("click", () => {
+            if (state.editingHubId) cancelHubEdit();
+            else {
+                $("#add-hub-form").reset();
+                $("#add-hub-form").classList.toggle("active");
+            }
+        });
+        $("#cancel-hub-edit").addEventListener("click", cancelHubEdit);
+        $("#add-hub-form").addEventListener("submit", addHub);
+        $("#show-add-brand").addEventListener("click", () => {
+            if (state.editingBrandId) cancelBrandEdit();
+            else {
+                $("#brand-form").reset();
+                $("#brand-form").classList.toggle("active");
+            }
+        });
+        $("#cancel-brand-edit").addEventListener("click", cancelBrandEdit);
+        $("#brand-form").addEventListener("submit", saveBrand);
+        $("#show-add-menu").addEventListener("click", () => {
+            if (state.editingMenuItemId) cancelMenuEdit();
+            else {
+                $("#menu-form").reset();
+                renderMenuEditor();
+                $("#menu-form").classList.toggle("active");
+            }
+        });
+        $("#cancel-menu-edit").addEventListener("click", cancelMenuEdit);
+        $("#menu-form").addEventListener("submit", saveMenuItem);
+        $("#export-csv").addEventListener("click", exportCsv);
+        $("#print-report").addEventListener("click", () => window.print());
+        $("#generate-report").addEventListener("click", renderReports);
+        $("#today-preset").addEventListener("click", () => {
+            $("#report-from").value = "";
+            $("#report-to").value = "";
+            $("#report-hub").value = "";
+            $("#report-brand").value = "";
+            renderReports();
+        });
+        $("#empty-preset").addEventListener("click", () => {
+            $("#report-from").value = "2028-01-01";
+            $("#report-to").value = "2028-01-05";
+            renderReports();
+        });
+        $("#report-hub").addEventListener("change", renderReports);
+        $("#report-brand").addEventListener("change", renderReports);
+        $("#report-metric").addEventListener("change", renderReports);
+        $("#report-from").addEventListener("change", renderReports);
+        $("#report-to").addEventListener("change", renderReports);
+        $$(".lang-button").forEach(button => button.addEventListener("click", () => {
+            $$(".lang-button").forEach(language => language.classList.toggle("active", language === button));
+            toast(button.textContent === "VI" ? "Giao diện đang dùng nhãn tiếng Anh theo mẫu tham khảo." : "English interface selected.");
+        }));
 
-    async function kitchenReady() {
-        const id = document.getElementById('orderId').value;
-        const res = await fetch(`/api/kitchen/ready/${id}`, { method: 'PUT' });
-        show(res, await res.json());
-    }
-
-    async function shipperDeliver() {
-        const id = document.getElementById('orderId').value;
-        const res = await fetch(`/api/shipper/deliver/${id}`, { method: 'PUT' });
-        show(res, await res.json());
-    }
-
-    async function getReports() {
-        const res = await fetch('/api/admin/reports');
-        show(res, await res.json());
-    }
-
-    async function toggleMenu(itemId, isAvailable) {
-        const res = await fetch(`/api/admin/menu/${itemId}/availability?is_available=${isAvailable}`, { method: 'PUT' });
-        show(res, await res.json());
-    }
-</script>
-
+        bootstrapAuth();
+    </script>
 </body>
 </html>
