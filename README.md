@@ -2,4 +2,4 @@
 - Link Process: https://drive.google.com/file/d/12_Ja-iE2fhbrMnpwhkTSdFYYIZ7ZCBdq/view
 - Link Draw.io: https://drive.google.com/file/d/1fJpLYiT4Mp9nHGzX-YgjPKhVLfl4B68E/view
 - Link Github: https://github.com/JIMMYNGUYEN33/SaigonBite.git
-- Link Video Demo: https://drive.google.com/drive/folders/1vvwxscDBmfozujwthrUBFm-7EUP7UMEw?usp=drive_link
+- Link Video: https://drive.google.com/drive/folders/1vvwxscDBmfozujwthrUBFm-7EUP7UMEw?usp=drive_link
